@@ -87,12 +87,23 @@
   color: var(--primary-color);
 }
 
+.cardStatus {
+  margin-top: 0.4rem;
+}
+
 .cardFooter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+
+.cardFooter :global(.btn) {
+  justify-content: center;
+  white-space: nowrap;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 .historyList {
@@ -135,7 +146,8 @@
 .segmented button {
   border: none;
   background: var(--surface-color);
-  padding: 0.6rem 0.9rem;
+  height: 42px;
+  padding: 0 0.9rem;
   font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
@@ -149,7 +161,8 @@
 }
 
 .filterSelect {
-  padding: 0.6rem 0.75rem;
+  height: 42px;
+  padding: 0 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: 8px;
   background: var(--surface-color);
@@ -172,7 +185,8 @@
 
 .searchInput {
   width: 100%;
-  padding: 0.65rem 1rem 0.65rem 2.4rem;
+  height: 42px;
+  padding: 0 1rem 0 2.4rem;
   border: 1px solid var(--border-color);
   border-radius: 8px;
   font: inherit;
@@ -235,6 +249,11 @@
   text-overflow: ellipsis;
 }
 
+.actionsCell {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   gap: 0.35rem;
@@ -292,10 +311,3 @@
   font-weight: 600;
 }
 
-.cardStatus {
-  margin-top: 0.5rem;
-}
-
-.cardFooter .btn {
-  flex: 1;
-}

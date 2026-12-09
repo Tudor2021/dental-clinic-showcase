@@ -155,6 +155,10 @@ export default function Navbar() {
               <span>Ieșire</span>
             </button>
           </div>
+        ) : location.pathname === '/login' ? (
+          <Link to="/register" className="btn btn-outline">
+            Cont nou
+          </Link>
         ) : (
           <Link to="/login" className="btn btn-primary">
             Intră în cont

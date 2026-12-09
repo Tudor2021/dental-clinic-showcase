@@ -294,7 +294,7 @@ function StaffAppointments() {
                 <td className={styles.hideSm}>{formatPhone(a.contact)}</td>
                 <td className={styles.hideSm}>{a.doctor}</td>
                 <td><Badge type={a.status}>{STATUS_LABELS[a.status]}</Badge></td>
-                <td className={styles.actions}>
+                <td className={styles.actionsCell}><div className={styles.actions}>
                   {a.status === 'pending' && (
                     <button type="button" className={styles.actionBtn} onClick={() => setStatusOf(a, 'confirmed')} title="Confirmă"><Check size={16} /></button>
                   )}
@@ -306,7 +306,7 @@ function StaffAppointments() {
                   {a.status !== 'cancelled' && a.status !== 'completed' && (
                     <button type="button" className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => cancel(a)} title="Anulează"><XCircle size={16} /></button>
                   )}
-                </td>
+                </div></td>
               </tr>
             ))}
           </tbody>

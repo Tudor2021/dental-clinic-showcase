@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, User, Stethoscope, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, User, Stethoscope, Info } from 'lucide-react';
 import { useData } from '../store/DataStore';
 import { useAuth } from '../store/AuthContext';
 import Badge from '../components/Badge';
@@ -187,9 +187,9 @@ export default function CalendarView() {
       const mon = weekDays[0];
       const fri = weekDays[weekDays.length - 1];
       if (mon.getMonth() === fri.getMonth()) {
-        return `${mon.getDate()} – ${fri.getDate()} ${monthNames[mon.getMonth()]} ${mon.getFullYear()}`;
+        return `${mon.getDate()} – ${fri.getDate()} ${monthNames[mon.getMonth()].toLowerCase()} ${mon.getFullYear()}`;
       }
-      return `${mon.getDate()} ${monthNames[mon.getMonth()]} – ${fri.getDate()} ${monthNames[fri.getMonth()]} ${fri.getFullYear()}`;
+      return `${mon.getDate()} ${monthNames[mon.getMonth()].toLowerCase()} – ${fri.getDate()} ${monthNames[fri.getMonth()].toLowerCase()} ${fri.getFullYear()}`;
     }
     return `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
   }, [currentDate, view, weekDays]);
@@ -220,8 +220,7 @@ export default function CalendarView() {
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <h1 className={styles.title}>
-            <CalendarIcon size={28} />
-            {isDoctor ? 'Calendarul Meu' : 'Calendar Programări'}
+            {isDoctor ? 'Calendarul meu' : 'Calendar'}
           </h1>
           <p className={styles.subtitle}>
             {isDoctor
@@ -252,7 +251,7 @@ export default function CalendarView() {
           <button className={styles.navBtn} onClick={() => navigate(-1)} title="Înapoi">
             <ChevronLeft size={20} />
           </button>
-          <button className={styles.todayBtn} onClick={goToday}>Astăzi</button>
+          <button className={styles.todayBtn} onClick={goToday}>Azi</button>
           <button className={styles.navBtn} onClick={() => navigate(1)} title="Înainte">
             <ChevronRight size={20} />
           </button>

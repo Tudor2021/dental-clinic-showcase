@@ -11,18 +11,18 @@ import { CLINIC, OPENING_HOURS } from '../config/clinic';
 import styles from './LandingPage.module.css';
 
 const SERVICES = [
-  { icon: Smile,    title: 'Control de Rutină',      desc: 'Examinare completă, radiografii și plan de tratament personalizat.' },
-  { icon: Sparkles, title: 'Albire Profesională',    desc: 'Albire dentară sigură cu rezultate vizibile după prima ședință.' },
-  { icon: Heart,    title: 'Igienizare & Detartraj', desc: 'Curățare profesională pentru gingii sănătoase și respirație proaspătă.' },
-  { icon: Shield,   title: 'Obturații & Tratamente', desc: 'Restaurări estetice cu materiale de ultimă generație, fără durere.' },
+  { icon: Smile,    title: 'Control de rutină',      desc: 'Examinare completă, radiografii și plan de tratament personalizat.' },
+  { icon: Sparkles, title: 'Albire profesională',    desc: 'Albire dentară sigură cu rezultate vizibile după prima ședință.' },
+  { icon: Heart,    title: 'Igienizare și detartraj', desc: 'Curățare profesională pentru gingii sănătoase și respirație proaspătă.' },
+  { icon: Shield,   title: 'Obturații și tratamente', desc: 'Restaurări estetice cu materiale de ultimă generație, fără durere.' },
   { icon: Zap,      title: 'Ortodonție',             desc: 'Aparate dentare fixe sau invizibile pentru un zâmbet perfect aliniat.' },
   { icon: Users,    title: 'Implantologie',          desc: 'Implanturi dentare de înaltă calitate cu durată de viață îndelungată.' },
 ];
 
 const STEPS = [
-  { num: '01', title: 'Creează-ți Contul',  desc: 'Te înregistrezi cu numărul de telefon sau îți facem contul direct la clinică.' },
-  { num: '02', title: 'Alege Programarea',  desc: 'Alegi medicul, ziua și ora liberă care ți se potrivește.' },
-  { num: '03', title: 'Vino la Clinică',    desc: 'Clinica îți confirmă programarea și primești SMS de reamintire cu o zi înainte.' },
+  { num: '01', title: 'Îți faci cont',  desc: 'Te înregistrezi cu numărul de telefon sau îți facem contul direct la clinică.' },
+  { num: '02', title: 'Alegi ora',  desc: 'Alegi medicul, ziua și ora liberă care ți se potrivește.' },
+  { num: '03', title: 'Vii la clinică',    desc: 'Clinica îți confirmă programarea și primești SMS de reamintire cu o zi înainte.' },
 ];
 
 // Statuses pre-filled in the landing-page odontogram so it looks like a real chart
@@ -53,8 +53,8 @@ export default function LandingPage() {
           </div>
 
           <h1 className={styles.heroTitle}>
-            Zâmbetul Tău,<br />
-            <span className={styles.heroAccent}>Prioritatea Noastră</span>
+            Zâmbetul tău,<br />
+            <span className={styles.heroAccent}>prioritatea noastră</span>
           </h1>
 
           <p className={styles.heroSub}>
@@ -64,18 +64,16 @@ export default function LandingPage() {
 
           <div className={styles.heroCta}>
             {user ? (
-              <Link
-                to={user.role === 'patient' && user.patientId ? `/patient/${user.patientId}` : '/appointments'}
-                className={styles.ctaPrimary}
-              >
+              <Link to={user.role === 'patient' ? '/appointments' : '/today'} className={styles.ctaPrimary}>
                 <Calendar size={18} />
-                {user.role === 'patient' ? 'Fișa mea' : 'Programări'}
+                {user.role === 'patient' ? 'Programările mele' : 'Programul zilei'}
+                <ChevronRight size={16} />
               </Link>
             ) : (
               <>
                 <Link to="/register" className={styles.ctaPrimary}>
                   <Calendar size={18} />
-                  Programează-te Acum
+                  Programează-te acum
                 </Link>
                 <Link to="/login" className={styles.ctaSecondary}>
                   Am deja cont
@@ -107,13 +105,12 @@ export default function LandingPage() {
             </div>
             <div className={styles.hcConfirm}>
               <CheckCircle size={14} color="#10b981" />
-              <span>Reamintire prin SMS</span>
+              <span>Reamintire prin SMS cu o zi înainte</span>
             </div>
-          </div>
-
-          <div className={styles.floatBadge2}>
-            <Shield size={14} color="#2563eb" />
-            <span>Fișă medicală online</span>
+            <div className={`${styles.hcConfirm} ${styles.hcInfo}`}>
+              <Shield size={14} color="#2563eb" />
+              <span>Fișa medicală, mereu la îndemână</span>
+            </div>
           </div>
         </div>
       </section>
@@ -162,7 +159,7 @@ export default function LandingPage() {
 
         <div className={styles.stepsCta}>
           <Link to={user ? '/appointments' : '/register'} className={styles.ctaPrimary}>
-            Începe Acum <ArrowRight size={16} />
+            Începe acum <ArrowRight size={16} />
           </Link>
         </div>
       </section>
