@@ -56,7 +56,7 @@ export default function MedicalHistoryTab({ patient, canEdit, onSaved }) {
   };
 
   const active = CONDITIONS.filter(([k]) => history?.[k]);
-  const conditions = CONDITIONS.filter(([k]) => !(k === 'pregnancy' && patient.sex === 'M'));
+  const conditions = CONDITIONS;
 
   return (
     <section className={styles.section}>

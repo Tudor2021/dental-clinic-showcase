@@ -1,42 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { parseCnp, isValidCnp, ageFromBirthDate, isChildBirthDate } from './cnp';
 import { normalizePhone, formatPhone } from './phone';
 import { isValidFdi, toothName, ADULT_TEETH, CHILD_TEETH, isPrimaryTooth } from './fdi';
 import { SLOT_TIMES, isWorkingDayKey, isPastSlot, clinicNow } from './schedule';
 import { orthodoxEaster, romanianHolidays, holidayName, holidaysInRange } from './holidays';
-
-describe('CNP', () => {
-  it('validates the control digit', () => {
-    expect(isValidCnp('1800101221144')).toBe(true);
-    expect(isValidCnp('1800101221145')).toBe(false);
-    expect(isValidCnp('180010122114')).toBe(false);
-    expect(isValidCnp('abc')).toBe(false);
-  });
-
-  it('extracts birth date and sex across centuries', () => {
-    expect(parseCnp('1800101221144')).toMatchObject({ sex: 'M' });
-    expect(parseCnp('1800101221144').birthDate.toISOString().slice(0, 10)).toBe('1980-01-01');
-    // A 2015 girl (S = 6); pick the one control digit that makes it valid
-    const base = '615063012345';
-    const valid = [...'0123456789'].map((c) => base + c).find(isValidCnp);
-    expect(parseCnp(valid).birthDate.toISOString().slice(0, 10)).toBe('2015-06-30');
-    expect(parseCnp(valid).sex).toBe('F');
-  });
-
-  it('rejects impossible dates', () => {
-    const base = '180023112345'; // 31 Feb
-    expect([...'0123456789'].some((c) => isValidCnp(base + c))).toBe(false);
-  });
-
-  it('computes age and the under-18 child flag', () => {
-    const now = new Date('2026-06-15T12:00:00Z');
-    expect(ageFromBirthDate('2008-06-16', now)).toBe(17);
-    expect(ageFromBirthDate('2008-06-15', now)).toBe(18);
-    expect(isChildBirthDate('2008-06-16', now)).toBe(true);
-    expect(isChildBirthDate('2008-06-15', now)).toBe(false);
-    expect(isChildBirthDate(null, now)).toBe(false);
-  });
-});
 
 describe('phone', () => {
   it('normalizes Romanian numbers to +40', () => {

@@ -4,7 +4,7 @@ import { fetchWithAuth } from '../utils/fetchWithAuth';
 import { formatPhone } from '../shared/phone';
 import styles from './PatientPicker.module.css';
 
-// Search-as-you-type patient selector (name, phone or CNP). Staff only.
+// Search-as-you-type patient selector (name or phone). Staff only.
 export default function PatientPicker({ value, onChange, autoFocus = false }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -40,7 +40,7 @@ export default function PatientPicker({ value, onChange, autoFocus = false }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length && setOpen(true)}
-          placeholder="Caută după nume, telefon sau CNP…"
+          placeholder="Caută după nume sau telefon…"
           autoFocus={autoFocus}
           aria-label="Caută pacient"
         />
@@ -53,7 +53,7 @@ export default function PatientPicker({ value, onChange, autoFocus = false }) {
             <li key={p.id}>
               <button type="button" onClick={() => { onChange(p); setQuery(''); setOpen(false); }}>
                 <strong>{p.lastName} {p.firstName}</strong>
-                <span>{formatPhone(p.phone)}{p.cnp ? ` · ${p.cnp}` : ''}</span>
+                <span>{formatPhone(p.phone)}</span>
               </button>
             </li>
           ))}

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import {
   app, prisma, resetDatabase, as, adminToken, assistantToken, doctorToken, patientToken,
-  createPatient, createDoctor, makeCnp,
+  createPatient, createDoctor,
 } from './helpers.js';
 
 describe('Patients API', () => {
@@ -33,19 +33,18 @@ describe('Patients API', () => {
 
   describe('staff creates patients', () => {
     it('creates a child without an account, with the parent phone', async () => {
-      const cnp = makeCnp(5, 2018, 3, 1);
       const res = await as(await assistantToken()).post('/api/patients').send({
-        firstName: 'Luca', lastName: 'Rusu', phone: '0741 101 003', cnp,
+        firstName: 'Luca', lastName: 'Rusu', phone: '0741 101 003',
       });
       expect(res.status).toBe(201);
       expect(res.body.hasAccount).toBe(false);
-      expect(res.body.birthDate.slice(0, 10)).toBe('2018-03-01');
+      expect(res.body).not.toHaveProperty('cnp');
+      expect(res.body).not.toHaveProperty('birthDate');
     });
 
     it('creates the login account when staff give a (digits-only) password', async () => {
-      const cnp = makeCnp(2, 1948, 3, 14);
       const res = await as(await assistantToken()).post('/api/patients').send({
-        firstName: 'Maria', lastName: 'Ionescu', phone: '0741 200 300', cnp, password: '5521',
+        firstName: 'Maria', lastName: 'Ionescu', phone: '0741 200 300', password: '5521',
       });
       expect(res.status).toBe(201);
       expect(res.body.hasAccount).toBe(true);
@@ -53,22 +52,13 @@ describe('Patients API', () => {
       expect(login.status).toBe(200);
       expect(login.body.patientId).toBe(res.body.id);
     });
-
-    it('rejects a duplicate CNP', async () => {
-      const cnp = makeCnp(1, 1970, 7, 7);
-      await createPatient({ cnp });
-      const res = await as(await assistantToken()).post('/api/patients').send({ firstName: 'A', lastName: 'B', phone: '0722333444', cnp });
-      expect(res.status).toBe(400);
-      expect(res.body.error).toMatch(/CNP/);
-    });
   });
 
-  it('finds patients by name in any order, phone in any format, and CNP prefix', async () => {
-    const cnp = makeCnp(1, 1955, 11, 2);
-    await createPatient({ firstName: 'Gheorghe', lastName: 'Popescu', phone: '+40741101002', cnp });
+  it('finds patients by name in any order and phone in any format', async () => {
+    await createPatient({ firstName: 'Gheorghe', lastName: 'Popescu', phone: '+40741101002' });
     await createPatient({ firstName: 'Ana', lastName: 'Matei' });
     const staff = as(await assistantToken());
-    for (const search of ['popescu gheorghe', 'Gheorghe Popescu', '0741 101 002', cnp.slice(0, 7)]) {
+    for (const search of ['popescu gheorghe', 'Gheorghe Popescu', '0741 101 002']) {
       const res = await staff.get(`/api/patients?search=${encodeURIComponent(search)}`);
       expect(res.status).toBe(200);
       expect(res.body.data.map((p) => p.lastName)).toEqual(['Popescu']);
@@ -97,7 +87,7 @@ describe('Patients API', () => {
     expect((await request(app).post('/api/auth/login').send({ identifier: '0741555666', password: '9999' })).status).toBe(200);
   });
 
-  it('changing the phone or CNP ends the account sessions and syncs the login email', async () => {
+  it('changing the phone ends the account sessions and syncs the login email', async () => {
     const patient = await createPatient({ phone: '+40741000111', password: '1234' });
     await request(app).post('/api/auth/login').send({ identifier: '0741000111', password: '1234' });
     const staff = as(await assistantToken());

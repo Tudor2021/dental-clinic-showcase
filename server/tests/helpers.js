@@ -5,7 +5,6 @@ import app from '../app.js';
 import { prisma } from '../store/db.js';
 import { seedRolesAndPermissions } from '../store/seedRolesPermissions.js';
 import { resetLockouts } from '../routes/auth.js';
-import { parseCnp } from '../../src/shared/cnp.js';
 import { patientSearchName } from '../../src/shared/text.js';
 import { WORKING_DAYS, clinicNow } from '../../src/shared/schedule.js';
 import { holidayName } from '../../src/shared/holidays.js';
@@ -56,16 +55,6 @@ export const patientToken = (patient) => {
 let seq = 0;
 const nextPhone = () => `+407${String(10000000 + ++seq).padStart(8, '0')}`;
 
-// Valid CNP for a birth date (control digit computed)
-export const makeCnp = (s, y, m, d, county = '12', serial = '345') => {
-  const base = `${s}${String(y % 100).padStart(2, '0')}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}${county}${serial}`;
-  const key = '279146358279';
-  let sum = 0;
-  for (let i = 0; i < 12; i++) sum += Number(base[i]) * Number(key[i]);
-  const c = sum % 11 === 10 ? 1 : sum % 11;
-  return base + c;
-};
-
 export async function createDoctor(overrides = {}) {
   const user = await createStaffUser({ role: 'doctor' });
   return prisma.doctor.create({
@@ -76,7 +65,7 @@ export async function createDoctor(overrides = {}) {
 // Patients get a login account by default (needed for patientToken);
 // pass account: false for e.g. a child without one, verified: false for a
 // self-registered patient whose identity wasn't checked yet.
-export async function createPatient({ password = 'parola1', account = true, verified = true, cnp = null, ...overrides } = {}) {
+export async function createPatient({ password = 'parola1', account = true, verified = true, ...overrides } = {}) {
   const phone = overrides.phone ?? nextPhone();
   let userId = null;
   if (account) {
@@ -90,13 +79,11 @@ export async function createPatient({ password = 'parola1', account = true, veri
     });
     userId = user.id;
   }
-  const parsed = cnp ? parseCnp(cnp) : null;
   const names = { firstName: overrides.firstName ?? 'Maria', lastName: overrides.lastName ?? 'Ionescu' };
   return prisma.patient.create({
     data: {
       firstName: 'Maria', lastName: 'Ionescu', searchName: patientSearchName(names), phone, userId,
       verifiedAt: verified ? new Date() : null,
-      ...(parsed ? { cnp: parsed.cnp, birthDate: parsed.birthDate, sex: parsed.sex } : {}),
       ...overrides,
     },
   });

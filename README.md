@@ -4,7 +4,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61dafb)
 ![Express 5](https://img.shields.io/badge/Express-5-black)
 ![PostgreSQL + Prisma](https://img.shields.io/badge/PostgreSQL-Prisma-336791)
-![Tests](https://img.shields.io/badge/tests-92%20(unit%20%C2%B7%20API%20%C2%B7%20E2E)-brightgreen)
+![Tests](https://img.shields.io/badge/tests-86%20(unit%20%C2%B7%20API%20%C2%B7%20E2E)-brightgreen)
 
 Full-stack web app for a small dental practice: **online booking, patient files with an FDI dental chart, medical-risk alerts and SMS reminders**, used by three kinds of people — doctors, reception and patients (many of them elderly, on phones).
 
@@ -19,7 +19,7 @@ Built for a real family-run dental practice in Romania; this repository is the p
 | Role | Phone | Password | What to look at |
 |---|---|---|---|
 | Doctor | `0721 201 001` | `doctor123` | Day view, patient file, odontogram (quick-marking, treatments) |
-| Reception | `0700 000 002` | `asistent123` | New patient at the desk, search by name/phone/CNP, confirm online bookings |
+| Reception | `0700 000 002` | `asistent123` | New patient at the desk, search by name/phone, confirm online bookings |
 | Patient | `0741 101 001` | `pacient123` | Book, move or cancel an appointment on a phone |
 | Admin | `0700 000 001` | `admin123` | Staff accounts, holidays / leave days |
 
@@ -28,12 +28,12 @@ The patient password is the patient's (fictional) national ID number — that's 
 ## What it does
 
 **Doctors**
-- **FDI odontogram laid out like the paper exam sheet** (18–11 \| 21–28 / 48–41 \| 31–38), primary teeth for children (age derived from the Romanian CNP), mixed dentition view. Status saves on click; *quick-marking* paints many teeth with one status; adding a treatment can update the tooth's status in the same step.
+- **FDI odontogram laid out like the paper exam sheet** (18–11 \| 21–28 / 48–41 \| 31–38), adult / child (primary teeth) / mixed dentition views. Status saves on click; *quick-marking* paints many teeth with one status; adding a treatment can update the tooth's status in the same step.
 - **Medical-risk alerts** (anticoagulants, allergies, cardiac, diabetes, pregnancy…) next to the patient's name everywhere: file, tooth modal, day view, appointment list.
 - Medical history, photos / X-rays (private Cloudinary storage), CT links, printable full patient file.
 
 **Reception**
-- Day view per doctor, click a free hour to book; search patients **with or without diacritics** ("crisan" finds "Crișan"), by phone in any format, or by CNP prefix.
+- Day view per doctor, click a free hour to book; search patients **with or without diacritics** ("crisan" finds "Crișan"), or by phone in any format.
 - Create a patient at the desk, optionally with an online account; confirm identity of patients who signed up online.
 
 **Patients**
@@ -53,10 +53,10 @@ The patient password is the patient's (fictional) national ID number — that's 
 
 ## Tests & CI
 
-92 automated tests run on every push ([CI workflow](.github/workflows/ci.yml)):
+86 automated tests run on every push ([CI workflow](.github/workflows/ci.yml)):
 
-- **23 unit tests** (Vitest + Testing Library): CNP validation, phone normalization, FDI numbering, schedule/timezone, holidays, odontogram layout, data store.
-- **63 API tests** (Vitest + Supertest against a real PostgreSQL service): authorization for every role, booking rules, double booking at the DB level, sessions and lockout, identity verification, file links, SMS idempotency.
+- **19 unit tests** (Vitest + Testing Library): phone normalization, FDI numbering, schedule/timezone, holidays, odontogram layout, data store.
+- **61 API tests** (Vitest + Supertest against a real PostgreSQL service): authorization for every role, booking rules, double booking at the DB level, sessions and lockout, identity verification, file links, SMS idempotency.
 - **6 end-to-end tests** (Playwright): patient login → book → move → cancel, doctor quick-marking with alerts, reception search, session refresh after token expiry.
 
 ## Tech stack
@@ -118,7 +118,7 @@ Tests: `npm test`, `TEST_DATABASE_URL=postgresql://$USER@localhost:5432/dental_t
 
 ```
 src/
-  shared/        pure JS used by client and server: FDI, CNP, phone, schedule, holidays, alerts
+  shared/        pure JS used by client and server: FDI, phone, schedule, holidays, alerts
   components/    Odontogram, SlotPicker, AppointmentModal, PatientPicker, …
   pages/         Today (reception), Appointments, Calendar, Patients, patient file tabs, admin
 server/

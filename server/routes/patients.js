@@ -22,11 +22,11 @@ const handleInputError = (res, err) => {
 
 // Fields shown in lists; never includes the login account itself.
 const listSelect = {
-  id: true, firstName: true, lastName: true, phone: true, cnp: true, birthDate: true,
+  id: true, firstName: true, lastName: true, phone: true,
   county: true, city: true, userId: true, verifiedAt: true, createdAt: true, updatedAt: true,
 };
 
-// GET /api/patients — staff only; search by name, phone or CNP
+// GET /api/patients — staff only; search by name or phone
 router.get('/', requireRole(STAFF_ROLES), async (req, res) => {
   try {
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
@@ -44,7 +44,6 @@ router.get('/', requireRole(STAFF_ROLES), async (req, res) => {
       or.push({ AND: terms.map((t) => ({ searchName: { contains: foldText(t) } })) });
       const digits = search.replace(/\D/g, '');
       if (digits.length >= 4) {
-        or.push({ cnp: { startsWith: digits } });
         const phone = normalizePhone(search);
         if (phone) or.push({ phone });
         else or.push({ phone: { contains: digits.replace(/^0/, '') } });

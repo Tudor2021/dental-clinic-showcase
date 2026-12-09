@@ -12,8 +12,6 @@ const toForm = (p) => ({
   firstName: p.firstName || '',
   lastName: p.lastName || '',
   phone: formatPhone(p.phone),
-  cnp: p.cnp || '',
-  birthDate: p.birthDate ? String(p.birthDate).slice(0, 10) : '',
   county: p.county || '',
   city: p.city || '',
   address: p.address || '',
@@ -54,14 +52,12 @@ export default function PersonalTab({ patient, canEdit, onSaved }) {
   };
 
   const verify = async () => {
-    if (!(await confirm({ title: 'Confirmi identitatea?', message: `Ai verificat actul de identitate: ${patient.lastName} ${patient.firstName}, CNP ${patient.cnp || '—'}?`, confirmLabel: 'Da, am verificat' }))) return;
+    if (!(await confirm({ title: 'Confirmi identitatea?', message: `Ai verificat la cabinet că ${patient.lastName} ${patient.firstName} este titularul contului (telefon ${formatPhone(patient.phone)})?`, confirmLabel: 'Da, am verificat' }))) return;
     const res = await fetchWithAuth(`/api/patients/${patient.id}/verify`, { method: 'PUT' });
     if (res.ok) onSaved?.();
     else setServerError((await res.json()).error || 'Eroare.');
   };
 
-  const birth = patient.birthDate ? new Date(patient.birthDate).toLocaleDateString('ro-RO', { timeZone: 'UTC' }) : '—';
-  const sex = patient.sex === 'M' ? 'Masculin' : patient.sex === 'F' ? 'Feminin' : '—';
 
   return (
     <>
@@ -98,9 +94,6 @@ export default function PersonalTab({ patient, canEdit, onSaved }) {
           <dl className={styles.infoGrid}>
             <div><dt>Nume</dt><dd>{patient.lastName} {patient.firstName}</dd></div>
             <div><dt>Telefon</dt><dd>{formatPhone(patient.phone)}</dd></div>
-            <div><dt>CNP</dt><dd>{patient.cnp || '—'}</dd></div>
-            <div><dt>Data nașterii</dt><dd>{birth}{patient.age !== null ? ` (${patient.age} ani)` : ''}</dd></div>
-            <div><dt>Sex</dt><dd>{sex}</dd></div>
             <div><dt>Județ</dt><dd>{patient.county || '—'}</dd></div>
             <div><dt>Localitate</dt><dd>{patient.city || '—'}</dd></div>
             <div><dt>Adresă</dt><dd>{patient.address || '—'}</dd></div>

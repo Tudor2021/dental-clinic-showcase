@@ -19,7 +19,7 @@ export default function PrivacyPage() {
 
       <h2>Ce date prelucrăm</h2>
       <ul>
-        <li>Date de identificare și contact: nume, CNP, data nașterii, telefon, email (opțional), județ și localitate.</li>
+        <li>Date de identificare și contact: nume, telefon, email (opțional), județ și localitate.</li>
         <li>Date medicale: istoric medical, alergii, medicație, starea dinților, tratamente, fotografii și radiografii.</li>
         <li>Programări și mesajele SMS de reamintire trimise.</li>
       </ul>

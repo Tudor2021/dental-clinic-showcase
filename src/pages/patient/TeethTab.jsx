@@ -35,7 +35,7 @@ const putTooth = async (patientId, toothNumber, body) => {
 export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorId, printMode = false }) {
   const { doctors } = useData();
   const [records, setRecords] = useState([]);
-  const [mode, setMode] = useState(printMode ? 'both' : patient.isChild ? 'child' : 'adult');
+  const [mode, setMode] = useState(printMode ? 'both' : 'adult');
   const [selected, setSelected] = useState(null);
   const [brush, setBrush] = useState(''); // quick-marking status, '' = off
   const [loading, setLoading] = useState(true);

@@ -5,7 +5,6 @@ import Modal from '../components/Modal';
 import PatientForm from '../components/PatientForm';
 import { emptyPatientForm, validatePatientForm, patientPayload } from '../components/patientFormUtils';
 import { fetchWithAuth } from '../utils/fetchWithAuth';
-import { ageFromBirthDate } from '../shared/cnp';
 import { formatPhone } from '../shared/phone';
 import styles from './PatientsPage.module.css';
 
@@ -63,7 +62,7 @@ export default function PatientsPage() {
         <Search size={18} />
         <input
           type="search"
-          placeholder="Caută după nume, telefon sau CNP…"
+          placeholder="Caută după nume sau telefon…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Caută pacient"
@@ -78,35 +77,28 @@ export default function PatientsPage() {
           <thead>
             <tr>
               <th>Nume</th>
-              <th>Vârstă</th>
               <th>Telefon</th>
-              <th className={styles.hideSm}>CNP</th>
               <th className={styles.hideSm}>Localitate</th>
               <th className={styles.hideSm}>Cont</th>
             </tr>
           </thead>
           <tbody>
             {loading && data.length === 0 ? (
-              <tr><td colSpan={6} className={styles.muted}>Se încarcă…</td></tr>
+              <tr><td colSpan={4} className={styles.muted}>Se încarcă…</td></tr>
             ) : data.length === 0 ? (
-              <tr><td colSpan={6} className={styles.muted}>{query ? 'Niciun pacient găsit.' : 'Nu există pacienți încă.'}</td></tr>
-            ) : data.map((p) => {
-              const age = ageFromBirthDate(p.birthDate);
-              return (
+              <tr><td colSpan={4} className={styles.muted}>{query ? 'Niciun pacient găsit.' : 'Nu există pacienți încă.'}</td></tr>
+            ) : data.map((p) => (
                 <tr key={p.id} onClick={() => navigate(`/patient/${p.id}`)} tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/patient/${p.id}`); }}>
                   <td>
                     <strong>{p.lastName} {p.firstName}</strong>
                     {!p.verifiedAt && <span className={styles.unverifiedTag} title="Cont creat online, identitate neverificată">neverificat</span>}
                   </td>
-                  <td>{age !== null ? `${age} ani` : '—'}{age !== null && age < 18 && <span className={styles.childTag}>copil</span>}</td>
                   <td>{formatPhone(p.phone)}</td>
-                  <td className={styles.hideSm}>{p.cnp || '—'}</td>
                   <td className={styles.hideSm}>{[p.city, p.county].filter(Boolean).join(', ') || '—'}</td>
                   <td className={styles.hideSm}>{p.hasAccount ? <UserCheck size={18} aria-label="Are cont" /> : '—'}</td>
                 </tr>
-              );
-            })}
+            ))}
           </tbody>
         </table>
       </div>

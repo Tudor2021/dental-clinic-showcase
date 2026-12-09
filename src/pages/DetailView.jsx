@@ -5,7 +5,6 @@ import MedicalAlerts from '../components/MedicalAlerts';
 import { medicalAlerts } from '../shared/medicalAlerts';
 import { useAuth } from '../store/AuthContext';
 import { fetchWithAuth } from '../utils/fetchWithAuth';
-import { ageFromBirthDate, isChildBirthDate } from '../shared/cnp';
 import { formatPhone } from '../shared/phone';
 import { CLINIC } from '../config/clinic';
 import PersonalTab from './patient/PersonalTab';
@@ -61,11 +60,7 @@ export default function DetailView() {
       if (res.status === 404) throw new Error('Pacientul nu a fost găsit.');
       if (!res.ok) throw new Error('Nu am putut încărca fișa pacientului.');
       const data = await res.json();
-      setPatient({
-        ...data,
-        age: ageFromBirthDate(data.birthDate),
-        isChild: isChildBirthDate(data.birthDate),
-      });
+      setPatient(data);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -105,12 +100,10 @@ export default function DetailView() {
         <div>
           <h1>{patient.lastName} {patient.firstName}</h1>
           <div className={styles.meta}>
-            {patient.age !== null && <span>{patient.age} ani{patient.isChild ? ' · copil' : ''}</span>}
             <span>{formatPhone(patient.phone)}</span>
             {(patient.city || patient.county) && (
               <span>{[patient.city, patient.county].filter(Boolean).join(', ')}</span>
             )}
-            {isStaff && patient.cnp && <span>CNP {patient.cnp}</span>}
           </div>
         </div>
         <button type="button" className="btn btn-outline noPrint" onClick={() => setPrinting(true)} disabled={printing}>

@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { parseCnp, ageFromBirthDate } from '../shared/cnp';
 import { COUNTIES, COUNTY_SEATS } from '../shared/counties';
 import styles from './PatientForm.module.css';
 
@@ -17,8 +16,6 @@ export default function PatientForm({ form, setForm, errors = {}, mode = 'staff-
     setForm((f) => ({ ...f, [field]: value }));
   };
 
-  const parsed = form.cnp.trim() ? parseCnp(form.cnp) : null;
-  const age = parsed ? ageFromBirthDate(parsed.birthDate) : null;
   const withPassword = mode !== 'edit';
   const id = (name) => `${uid}-${name}`;
 
@@ -38,14 +35,6 @@ export default function PatientForm({ form, setForm, errors = {}, mode = 'staff-
       {field('phone', 'Telefon', (
         <input id={id('phone')} className="form-control" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} placeholder="07xx xxx xxx" autoComplete="tel" />
       ), mode === 'staff-create' ? 'Pentru copii se poate trece telefonul părintelui.' : 'Cu acest număr te vei autentifica.')}
-
-      {field('cnp', 'CNP', (
-        <input id={id('cnp')} className="form-control" inputMode="numeric" maxLength={13} value={form.cnp} onChange={set('cnp')} />
-      ), parsed ? `Născut(ă) ${parsed.birthDate.toLocaleDateString('ro-RO', { timeZone: 'UTC' })} · ${age} ani${age < 18 ? ' · copil' : ''}` : 'Din CNP se calculează vârsta.')}
-
-      {!form.cnp.trim() && field('birthDate', 'Data nașterii (dacă nu are CNP)', (
-        <input id={id('birthDate')} className="form-control" type="date" value={form.birthDate} onChange={set('birthDate')} />
-      ))}
 
       {field('county', 'Județ', (
         <select id={id('county')} className="form-control" value={form.county} onChange={set('county')}>

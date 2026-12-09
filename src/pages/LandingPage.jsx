@@ -30,7 +30,7 @@ const DEMO_TEETH = { 18: 'MISSING', 16: 'ROOT_CANAL', 26: 'FILLED', 36: 'CROWN',
 const STATUS_CYCLE = ['HEALTHY', 'CARIES', 'FILLED', 'ROOT_CANAL', 'CROWN', 'IMPLANT', 'TO_EXTRACT', 'MISSING'];
 
 const TOUR = [
-  { Icon: Smile, title: 'Odontogramă FDI', text: 'Ca pe foaia de examen: 18–11 | 21–28 / 48–41 | 31–38, dentiție temporară pentru copii (din CNP), stări colorate, istoric de tratamente pe dinte.' },
+  { Icon: Smile, title: 'Odontogramă FDI', text: 'Ca pe foaia de examen: 18–11 | 21–28 / 48–41 | 31–38, dentiție temporară pentru copii, stări colorate, istoric de tratamente pe dinte.' },
   { Icon: Calendar, title: 'Programări fără suprapuneri', text: 'Sloturi orare, zile libere și sărbători legale calculate (inclusiv Paștele ortodox), protecție la dublă programare chiar și în baza de date.' },
   { Icon: Shield, title: 'Fișă medicală protejată', text: 'Alerte (anticoagulant, alergii) peste tot, roluri pe server, sesiuni per dispozitiv, verificarea identității pentru conturile create online.' },
 ];

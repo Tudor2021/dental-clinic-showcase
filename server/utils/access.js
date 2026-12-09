@@ -28,7 +28,7 @@ export const UNVERIFIED_MESSAGE = 'Fișa medicală devine vizibilă după ce cli
 
 // Medical data (teeth, files, history) for a patient account is shown only
 // after staff verified the identity — stops someone who self-registered with
-// another person's CNP from reading their record. Staff are unaffected.
+// another person's phone number from reading their record. Staff are unaffected.
 export const requireVerifiedPatient = (req, res, next) => {
   if (req.user?.role === 'patient' && !req.user.patientVerified) {
     return res.status(403).json({ error: UNVERIFIED_MESSAGE, code: 'UNVERIFIED' });

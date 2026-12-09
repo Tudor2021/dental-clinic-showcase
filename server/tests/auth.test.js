@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
-import { app, prisma, resetDatabase, createPatient, createStaffUser, makeCnp, as, tokenFor, adminToken } from './helpers.js';
+import { app, prisma, resetDatabase, createPatient, createStaffUser, as, tokenFor, adminToken } from './helpers.js';
 
 const PIN = '482913'; // staff may set short, digits-only passwords
 
@@ -48,14 +48,12 @@ describe('Auth: phone + simple password', () => {
       county: 'Cluj', city: 'Dej', gdprConsent: true, smsConsent: true,
     };
 
-    it('accepts a short numeric password and derives birth date from the CNP', async () => {
-      const cnp = makeCnp(1, 1960, 1, 15);
-      const res = await request(app).post('/api/auth/register').send({ ...base, cnp });
+    it('accepts a short numeric password and stores no national ID', async () => {
+      const res = await request(app).post('/api/auth/register').send({ ...base, cnp: '1600115123456' });
       expect(res.status).toBe(201);
       const patient = await prisma.patient.findUnique({ where: { id: res.body.patientId } });
       expect(patient.phone).toBe('+40755111222');
-      expect(patient.birthDate.toISOString().slice(0, 10)).toBe('1960-01-15');
-      expect(patient.sex).toBe('M');
+      expect(patient).not.toHaveProperty('cnp');
       expect(patient.gdprConsentAt).not.toBeNull();
       const user = await prisma.user.findUnique({ where: { phone: '+40755111222' } });
       expect(user.password).not.toBe('1234'); // hashed
@@ -66,8 +64,7 @@ describe('Auth: phone + simple password', () => {
       expect(res.status).toBe(400);
     });
 
-    it('rejects an invalid CNP and an invalid county', async () => {
-      expect((await request(app).post('/api/auth/register').send({ ...base, cnp: '1234567890123' })).status).toBe(400);
+    it('rejects an invalid county', async () => {
       expect((await request(app).post('/api/auth/register').send({ ...base, county: 'Atlantida' })).status).toBe(400);
     });
 
@@ -80,17 +77,6 @@ describe('Auth: phone + simple password', () => {
       await request(app).post('/api/auth/register').send(base);
       const res = await request(app).post('/api/auth/register').send({ ...base, phone: '+40755111222' });
       expect(res.status).toBe(409);
-    });
-
-    it('does not reveal whether a CNP or phone belongs to an existing patient', async () => {
-      const cnp = makeCnp(1, 1970, 2, 2);
-      await createPatient({ cnp, phone: '+40755999000' });
-      const byCnp = await request(app).post('/api/auth/register').send({ ...base, phone: '0755 222 333', cnp });
-      const byPhone = await request(app).post('/api/auth/register').send({ ...base, phone: '0755 999 000' });
-      expect(byCnp.status).toBe(409);
-      expect(byPhone.status).toBe(409);
-      expect(byCnp.body.error).toBe(byPhone.body.error);
-      expect(byCnp.body.error).not.toMatch(/CNP|telefon/i);
     });
   });
 

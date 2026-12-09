@@ -1,6 +1,5 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../store/db.js';
-import { parseCnp } from '../../src/shared/cnp.js';
 import { normalizePhone } from '../../src/shared/phone.js';
 import { COUNTIES } from '../../src/shared/counties.js';
 import { revokeAllSessions } from './sessionService.js';
@@ -50,26 +49,6 @@ export const parsePatientInput = (body = {}, { requireAccount = false, requireCo
     out.phone = phone;
   }
 
-  if (has('cnp')) {
-    const raw = String(body.cnp ?? '').trim();
-    if (raw) {
-      const parsed = parseCnp(raw);
-      if (!parsed) throw new PatientInputError('CNP-ul nu e corect. Verifică cele 13 cifre de pe buletin; dacă nu ai CNP, lasă câmpul gol și completează data nașterii.');
-      out.cnp = parsed.cnp;
-      out.birthDate = parsed.birthDate;
-      out.sex = parsed.sex;
-    } else {
-      out.cnp = null;
-    }
-  }
-
-  // Manual birth date only when there is no CNP (e.g. foreign patients)
-  if (!out.cnp && has('birthDate') && body.birthDate) {
-    const d = new Date(body.birthDate);
-    if (Number.isNaN(d.getTime()) || d > new Date()) throw new PatientInputError('Data nașterii este invalidă.');
-    out.birthDate = d;
-  }
-
   if (has('email')) {
     const email = str(body.email, 255, 'Emailul');
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new PatientInputError('Email invalid.');
@@ -101,7 +80,6 @@ export const parsePatientInput = (body = {}, { requireAccount = false, requireCo
 const uniqueError = (err) => {
   if (err?.code !== 'P2002') return null;
   const target = String(err.meta?.target ?? err.meta?.driverAdapterError?.cause?.constraint?.fields ?? err.message);
-  if (target.includes('cnp')) return new PatientInputError('Există deja un pacient cu acest CNP.');
   if (target.includes('phone')) return new PatientInputError('Există deja un cont cu acest număr de telefon.');
   if (target.includes('email')) return new PatientInputError('Există deja un cont cu acest email.');
   return new PatientInputError('Datele introduse există deja în sistem.');
@@ -154,9 +132,9 @@ export const updatePatient = async (id, { patient }) => {
         if (patient.phone) userData.phone = patient.phone;
         if ('email' in patient) userData.email = patient.email || null;
         if (Object.keys(userData).length) await tx.user.update({ where: { id: updated.userId }, data: userData });
-        // A changed phone or CNP means the account may have belonged to
-        // someone else: end every open session of that account.
-        if (before.phone !== updated.phone || before.cnp !== updated.cnp) {
+        // A changed phone means the account may have belonged to someone
+        // else: end every open session of that account.
+        if (before.phone !== updated.phone) {
           await revokeAllSessions(updated.userId, tx);
         }
       }

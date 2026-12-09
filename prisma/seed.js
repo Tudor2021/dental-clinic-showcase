@@ -3,27 +3,9 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../server/store/db.js';
 import { seedRolesAndPermissions } from '../server/store/seedRolesPermissions.js';
-import { parseCnp } from '../src/shared/cnp.js';
 import { patientSearchName } from '../src/shared/text.js';
 import { WORKING_DAYS, SLOT_TIMES, clinicNow, isPastSlot } from '../src/shared/schedule.js';
 import { holidayName } from '../src/shared/holidays.js';
-
-// Builds a CNP with a correct control digit (demo data only).
-const makeCnp = (s, yyyy, mm, dd, county = '12', seq = '345') => {
-  const base = `${s}${String(yyyy % 100).padStart(2, '0')}${String(mm).padStart(2, '0')}${String(dd).padStart(2, '0')}${county}${seq}`;
-  const key = '279146358279';
-  let sum = 0;
-  for (let i = 0; i < 12; i++) sum += Number(base[i]) * Number(key[i]);
-  let c = sum % 11;
-  if (c === 10) c = 1;
-  return base + c;
-};
-
-const fromCnp = (cnp) => {
-  const p = parseCnp(cnp);
-  if (!p) throw new Error(`Invalid demo CNP ${cnp}`);
-  return { cnp: p.cnp, birthDate: p.birthDate, sex: p.sex };
-};
 
 async function createUser({ firstName, lastName, phone, email = null, password, roleName }) {
   const role = await prisma.role.findUnique({ where: { name: roleName } });
@@ -93,11 +75,11 @@ async function main() {
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
 
   const corePatients = [
-    { firstName: 'Maria', lastName: 'Ionescu', phone: '+40741101001', cnp: makeCnp(2, 1948, 3, 14, '12', '101'), county: 'Cluj', city: 'Cluj-Napoca', account: true },
-    { firstName: 'Gheorghe', lastName: 'Popescu', phone: '+40741101002', cnp: makeCnp(1, 1955, 11, 2, '12', '202'), county: 'Cluj', city: 'Turda', account: true },
-    { firstName: 'Ana', lastName: 'Rusu', phone: '+40741101003', cnp: makeCnp(2, 1990, 6, 21, '12', '303'), county: 'Cluj', city: 'Florești', account: true, email: 'ana.rusu@example.com' },
-    { firstName: 'Luca', lastName: 'Rusu', phone: '+40741101003', cnp: makeCnp(5, 2017, 9, 5, '12', '404'), county: 'Cluj', city: 'Florești', account: false },
-    { firstName: 'Sofia', lastName: 'Matei', phone: '+40741101005', cnp: makeCnp(6, 2012, 1, 30, '05', '505'), county: 'Bihor', city: 'Oradea', account: true },
+    { firstName: 'Maria', lastName: 'Ionescu', phone: '+40741101001', county: 'Cluj', city: 'Cluj-Napoca', account: true },
+    { firstName: 'Gheorghe', lastName: 'Popescu', phone: '+40741101002', county: 'Cluj', city: 'Turda', account: true },
+    { firstName: 'Ana', lastName: 'Rusu', phone: '+40741101003', county: 'Cluj', city: 'Florești', account: true, email: 'ana.rusu@example.com' },
+    { firstName: 'Luca', lastName: 'Rusu', phone: '+40741101003', county: 'Cluj', city: 'Florești', account: false },
+    { firstName: 'Sofia', lastName: 'Matei', phone: '+40741101005', county: 'Bihor', city: 'Oradea', account: true },
   ];
   const FIRST_M = ['Andrei', 'Mihai', 'Ion', 'Vasile', 'Radu', 'Cristian', 'Dan', 'Florin', 'Gabriel', 'Ștefan'];
   const FIRST_F = ['Elena', 'Ioana', 'Andreea', 'Cristina', 'Mihaela', 'Raluca', 'Diana', 'Alexandra', 'Gabriela', 'Lavinia'];
@@ -105,20 +87,17 @@ async function main() {
   const CITIES = [['Cluj', 'Cluj-Napoca'], ['Cluj', 'Florești'], ['Cluj', 'Apahida'], ['Cluj', 'Dej'], ['Alba', 'Alba Iulia'], ['Mureș', 'Târgu Mureș']];
   const generated = Array.from({ length: 18 }, (_, i) => {
     const female = rnd() < 0.55;
-    const year = 1945 + Math.floor(rnd() * 70); // 1945–2014: adults, teens, children
-    const s = year >= 2000 ? (female ? 6 : 5) : (female ? 2 : 1);
     const [county, city] = pick(CITIES);
     return {
       firstName: female ? pick(FIRST_F) : pick(FIRST_M),
       lastName: pick(LAST),
       phone: `+40744${String(200000 + i * 137).padStart(6, '0')}`,
-      cnp: makeCnp(s, year, 1 + Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28), '12', String(600 + i)),
       county, city,
       account: rnd() < 0.6,
     };
   });
   // One patient who signed up online and still waits for the ID check at the desk
-  generated.push({ firstName: 'Ioana', lastName: 'Moldovan', phone: '+40755400321', cnp: makeCnp(2, 1988, 3, 15, '12', '777'), county: 'Cluj', city: 'Cluj-Napoca', account: true, unverified: true });
+  generated.push({ firstName: 'Ioana', lastName: 'Moldovan', phone: '+40755400321', county: 'Cluj', city: 'Cluj-Napoca', account: true, unverified: true });
 
   const patients = [];
   for (const p of [...corePatients, ...generated]) {
@@ -130,7 +109,7 @@ async function main() {
     patients.push(await prisma.patient.create({
       data: {
         firstName: p.firstName, lastName: p.lastName, searchName: patientSearchName(p), phone: p.phone, email: p.email ?? null,
-        county: p.county, city: p.city, ...fromCnp(p.cnp),
+        county: p.county, city: p.city,
         smsConsent: rnd() < 0.8, gdprConsentAt: new Date(), verifiedAt: p.unverified ? null : new Date(), userId,
       },
     }));

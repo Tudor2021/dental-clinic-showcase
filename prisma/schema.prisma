@@ -17,9 +17,6 @@ model Patient {
   lastName  String    @db.VarChar(100)
   // lower-case "last first" without diacritics, for search ("crisan" finds "Crișan")
   searchName String   @default("") @map("search_name") @db.VarChar(210)
-  cnp       String?   @unique @db.VarChar(13)
-  birthDate DateTime? @map("birth_date") @db.Date
-  sex       String?   @db.VarChar(1) // "M" / "F"
   phone     String    @db.VarChar(20) // normalized +40…; may be a parent's phone for children
   email     String?   @db.VarChar(255)
   county    String?   @db.VarChar(60)
