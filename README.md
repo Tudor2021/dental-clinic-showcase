@@ -20,7 +20,7 @@ Built for a real family-run dental practice in Romania; this repository is the p
 |---|---|---|---|
 | Doctor | `0721 201 001` | `doctor123` | Day view, patient file, odontogram (quick-marking, treatments) |
 | Reception | `0700 000 002` | `asistent123` | New patient at the desk, search by name/phone/CNP, confirm online bookings |
-| Patient | `0741 101 001` | `2480314121011` | Book, move or cancel an appointment on a phone |
+| Patient | `0741 101 001` | `pacient123` | Book, move or cancel an appointment on a phone |
 | Admin | `0700 000 001` | `admin123` | Staff accounts, holidays / leave days |
 
 The patient password is the patient's (fictional) national ID number — that's how the practice onboards elderly patients at the desk.
@@ -44,7 +44,7 @@ The patient password is the patient's (fictional) national ID number — that's 
 
 - **No double booking, even under races** — API checks plus a *partial unique index* `(doctor_id, date, time) WHERE active` in PostgreSQL; a conflicting insert surfaces as HTTP 409.
 - **Scheduling rules shared by client and server** (`src/shared/`): Mon/Tue/Thu/Fri hourly slots in the clinic's timezone (`Europe/Bucharest`) while the server runs in UTC; Romanian legal holidays computed for any year, including **Orthodox Easter and Pentecost** (Meeus' Julian algorithm); doctor leave days.
-- **Authentication built for weak-but-required passwords** (clinic requirement: digits-only passwords such as the national ID): bcrypt, per-account lockout persisted in the DB (phone and email share one counter), dummy hash comparison so unknown accounts take the same time, IP limiter counting only failed attempts.
+- **Authentication built for weak-but-required passwords** (clinic requirement: staff can set short, digits-only passwords for elderly patients): bcrypt, per-account lockout persisted in the DB (phone and email share one counter), dummy hash comparison so unknown accounts take the same time, IP limiter counting only failed attempts.
 - **Sessions per device**: refresh tokens stored only as SHA-256 hashes, rotated on use with a 30-second grace window so parallel tabs don't log each other out; every request re-reads the user's role and status from the DB, so disabling an account takes effect immediately.
 - **Identity verification**: self-registered patients can't see medical data until staff verify their ID — blocks "register with someone else's ID number" attacks; changing phone/ID/password revokes sessions.
 - **Private files**: images are never exposed by their storage URL — the API streams them through 15-minute signed links bound to one file.

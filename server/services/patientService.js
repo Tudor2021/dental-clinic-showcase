@@ -8,8 +8,8 @@ import { patientSearchName } from '../../src/shared/text.js';
 
 export class PatientInputError extends Error {}
 
-// Passwords are deliberately simple: the clinic often sets the patient's CNP
-// (digits only) as the password at the front desk. Brute force is handled by
+// Passwords are deliberately simple: staff may set a short, digits-only
+// password at the front desk for elderly patients. Brute force is handled by
 // the per-account lockout + IP rate limit in routes/auth.js.
 export const PASSWORD_MIN_LENGTH = 4;
 export const PASSWORD_MAX_LENGTH = 72; // bcrypt limit

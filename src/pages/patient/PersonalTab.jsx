@@ -119,7 +119,7 @@ export default function PersonalTab({ patient, canEdit, onSaved }) {
   );
 }
 
-// Staff sets the patient's password (often the CNP) for patients who forgot
+// Staff sets a new (possibly digits-only) password for patients who forgot
 // it; creates the online account if the patient doesn't have one yet.
 function PasswordSection({ patient, onSaved }) {
   const [open, setOpen] = useState(false);
@@ -180,9 +180,6 @@ function PasswordSection({ patient, onSaved }) {
             </span>
           </label>
           <div className={styles.actions} style={{ alignItems: 'flex-end' }}>
-            {patient.cnp && (
-              <button type="button" className="btn btn-outline" onClick={() => setPassword(patient.cnp)}>Pune CNP-ul</button>
-            )}
             <button type="button" className="btn btn-outline" onClick={() => setOpen(false)}>Renunță</button>
             <button type="submit" className="btn btn-primary" disabled={saving}>Salvează parola</button>
           </div>

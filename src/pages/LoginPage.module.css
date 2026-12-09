@@ -378,16 +378,6 @@
   cursor: pointer;
 }
 
-.textBtn {
-  align-self: flex-start;
-  background: none;
-  border: none;
-  padding: 0.2rem 0;
-  color: #2563eb;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
 
 /* Demo quick logins */
 .demoBox {

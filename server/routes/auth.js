@@ -32,7 +32,7 @@ const credentialLimiter = rateLimit({
 });
 
 // ── Account lockout ───────────────────────────────────────────────
-// Passwords may be short and numeric (e.g. a CNP typed by the doctor), so
+// Passwords may be short and digits-only (set by staff at the desk), so
 // failures are capped per ACCOUNT (stored in the DB: survives restarts, and
 // phone/email logins of the same user share one counter). Unknown
 // identifiers get the same treatment in memory so lockouts don't reveal

@@ -2,16 +2,16 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import { app, prisma, resetDatabase, createPatient, createStaffUser, makeCnp, as, tokenFor, adminToken } from './helpers.js';
 
-const CNP = makeCnp(2, 1950, 4, 12);
+const PIN = '482913'; // staff may set short, digits-only passwords
 
 describe('Auth: phone + simple password', () => {
   beforeEach(resetDatabase);
   afterAll(() => prisma.$disconnect());
 
-  it('logs a patient in with phone and CNP-as-password, in any phone format', async () => {
-    await createPatient({ phone: '+40741000001', password: CNP, cnp: CNP });
+  it('logs a patient in with phone and a digits-only password, in any phone format', async () => {
+    await createPatient({ phone: '+40741000001', password: PIN });
     for (const identifier of ['0741 000 001', '+40 741-000-001', '0040741000001']) {
-      const res = await request(app).post('/api/auth/login').send({ identifier, password: CNP });
+      const res = await request(app).post('/api/auth/login').send({ identifier, password: PIN });
       expect(res.status).toBe(200);
       expect(res.body.role).toBe('patient');
       expect(res.body.token).toBeTruthy();
@@ -20,18 +20,18 @@ describe('Auth: phone + simple password', () => {
   });
 
   it('rejects a wrong password with a generic message', async () => {
-    await createPatient({ phone: '+40741000002', password: CNP });
+    await createPatient({ phone: '+40741000002', password: PIN });
     const res = await request(app).post('/api/auth/login').send({ identifier: '0741000002', password: '0000' });
     expect(res.status).toBe(401);
     expect(res.body.error).toMatch(/Telefon sau parolă greșită/);
   });
 
   it('locks the account after 5 failed attempts, even with the right password', async () => {
-    await createPatient({ phone: '+40741000003', password: CNP });
+    await createPatient({ phone: '+40741000003', password: PIN });
     for (let i = 0; i < 5; i++) {
       await request(app).post('/api/auth/login').send({ identifier: '0741000003', password: `bad${i}` });
     }
-    const res = await request(app).post('/api/auth/login').send({ identifier: '0741000003', password: CNP });
+    const res = await request(app).post('/api/auth/login').send({ identifier: '0741000003', password: PIN });
     expect(res.status).toBe(429);
   });
 

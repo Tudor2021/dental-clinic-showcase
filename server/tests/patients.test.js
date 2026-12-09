@@ -42,14 +42,14 @@ describe('Patients API', () => {
       expect(res.body.birthDate.slice(0, 10)).toBe('2018-03-01');
     });
 
-    it('creates the login account when a password is given (e.g. the CNP)', async () => {
+    it('creates the login account when staff give a (digits-only) password', async () => {
       const cnp = makeCnp(2, 1948, 3, 14);
       const res = await as(await assistantToken()).post('/api/patients').send({
-        firstName: 'Maria', lastName: 'Ionescu', phone: '0741 200 300', cnp, password: cnp,
+        firstName: 'Maria', lastName: 'Ionescu', phone: '0741 200 300', cnp, password: '5521',
       });
       expect(res.status).toBe(201);
       expect(res.body.hasAccount).toBe(true);
-      const login = await request(app).post('/api/auth/login').send({ identifier: '0741200300', password: cnp });
+      const login = await request(app).post('/api/auth/login').send({ identifier: '0741200300', password: '5521' });
       expect(login.status).toBe(200);
       expect(login.body.patientId).toBe(res.body.id);
     });

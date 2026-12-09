@@ -86,7 +86,7 @@ async function main() {
   }
   console.log('  ✅ Staff');
 
-  // ─── Patients (password = CNP, as the clinic does at the desk) ─
+  // ─── Patients (simple demo password; staff can also set digits-only ones) ─
   // Deterministic pseudo-random generator: the demo looks the same after each reset.
   let rngState = 20261127;
   const rnd = () => { rngState = (rngState * 1103515245 + 12345) % 2147483648; return rngState / 2147483648; };
@@ -124,7 +124,7 @@ async function main() {
   for (const p of [...corePatients, ...generated]) {
     let userId = null;
     if (p.account) {
-      const u = await createUser({ firstName: p.firstName, lastName: p.lastName, phone: p.phone, email: p.email ?? null, password: p.cnp, roleName: 'patient' });
+      const u = await createUser({ firstName: p.firstName, lastName: p.lastName, phone: p.phone, email: p.email ?? null, password: 'pacient123', roleName: 'patient' });
       userId = u.id;
     }
     patients.push(await prisma.patient.create({
@@ -241,7 +241,7 @@ async function main() {
   console.log('  Admin      → 0700 000 001 / admin123   (sau admin@clinic.ro)');
   console.log('  Asistentă  → 0700 000 002 / asistent123');
   console.log('  Medic      → 0721 201 001 / doctor123');
-  console.log(`  Pacient    → 0741 101 001 / ${corePatients[0].cnp}  (parola = CNP)`);
+  console.log('  Pacient    → 0741 101 001 / pacient123');
 }
 
 main()

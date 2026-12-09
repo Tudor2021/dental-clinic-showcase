@@ -11,9 +11,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  // Most patients' passwords are their CNP: show the numeric keypad on phones,
-  // with a switch for passwords that contain letters.
-  const [lettersKeyboard, setLettersKeyboard] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -98,7 +95,6 @@ export default function LoginPage() {
                 id="login-password"
                 className={`${styles.input} ${styles.inputLarge}`}
                 type={showPassword ? 'text' : 'password'}
-                inputMode={lettersKeyboard ? 'text' : 'numeric'}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -112,9 +108,6 @@ export default function LoginPage() {
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
-            <button type="button" className={styles.textBtn} onClick={() => setLettersKeyboard((v) => !v)}>
-              {lettersKeyboard ? 'Parola mea are doar cifre' : 'Parola mea conține litere'}
-            </button>
           </div>
 
           <button type="submit" className={`${styles.submit} ${styles.submitLarge}`} disabled={loading}>

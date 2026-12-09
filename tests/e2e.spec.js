@@ -3,7 +3,7 @@
 //   VITE_API_URL= npx playwright test
 import { test, expect } from '@playwright/test';
 
-const PATIENT = { phone: '0741 101 001', password: '2480314121011' }; // seed: Maria Ionescu, parola = CNP
+const PATIENT = { phone: '0741 101 001', password: 'pacient123' }; // seed: Maria Ionescu
 const ASSISTANT = { phone: '0700 000 002', password: 'asistent123' };
 
 const login = async (page, { phone, password }) => {
@@ -13,7 +13,7 @@ const login = async (page, { phone, password }) => {
   await page.getByRole('button', { name: 'Intră în cont' }).click();
 };
 
-test('patient logs in with phone + CNP and sees the adult odontogram', async ({ page }) => {
+test('patient logs in with phone + password and sees the adult odontogram', async ({ page }) => {
   await login(page, PATIENT);
   await expect(page.getByRole('heading', { name: 'Programările mele' })).toBeVisible();
   await page.getByRole('link', { name: 'Fișa mea' }).first().click();

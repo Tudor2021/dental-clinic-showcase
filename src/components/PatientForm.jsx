@@ -79,15 +79,10 @@ export default function PatientForm({ form, setForm, errors = {}, mode = 'staff-
           <button type="button" className={styles.iconBtn} onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? 'Ascunde parola' : 'Arată parola'}>
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
-          {mode === 'staff-create' && parsed && (
-            <button type="button" className={styles.linkBtn} onClick={() => setForm((f) => ({ ...f, password: parsed.cnp }))}>
-              Pune CNP-ul
-            </button>
-          )}
         </div>
       ), mode === 'register'
         ? 'Minim 4 caractere; pot fi doar cifre.'
-        : 'Completează doar dacă pacientul vrea cont online. Minim 4 caractere.')}
+        : 'Completează doar dacă pacientul vrea cont online. Minim 4 caractere; pot fi doar cifre.')}
 
       <label className={`${styles.check} ${styles.full}`}>
         <input type="checkbox" checked={form.smsConsent} onChange={set('smsConsent')} />

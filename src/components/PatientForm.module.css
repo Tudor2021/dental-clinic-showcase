@@ -62,15 +62,6 @@
   cursor: pointer;
 }
 
-.linkBtn {
-  background: none;
-  border: none;
-  color: var(--primary-color);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  padding: 0.25rem;
-}
 
 .check input {
   width: 22px;
