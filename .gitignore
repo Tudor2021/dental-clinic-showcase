@@ -37,3 +37,6 @@ playwright-report/
 server/certs/
 temp-odon/
 test-results/
+.vercel
+.env*
+!.env.example

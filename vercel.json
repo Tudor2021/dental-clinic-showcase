@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-DEMO-API.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://dentalcare-demo-api.onrender.com/api/:path*" },
     { "source": "/((?!assets/|images/).*)", "destination": "/index.html" }
   ]
 }
