@@ -10,7 +10,7 @@ Full-stack web app for a small dental practice: **online booking, patient files 
 
 Built for a real family-run dental practice in Romania; this repository is the public showcase version (fictional data, no clinic branding). The UI is in Romanian.
 
-**▶ Live demo:** _coming soon_ — one-click test accounts on the login page, data resets every night.
+**▶ Live demo: [dentalcare-pro-demo.vercel.app](https://dentalcare-pro-demo.vercel.app)** — one-click test accounts on the login page, data resets every night. The API runs on a free instance, so the first request after a quiet period can take up to a minute.
 
 ![Doctor's view of a patient file](docs/screenshots/05-patient-file-odontogram.png)
 
