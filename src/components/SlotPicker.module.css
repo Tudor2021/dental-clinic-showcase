@@ -1,0 +1,123 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.daysHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navBtn {
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  border-radius: 8px;
+  padding: 0.35rem;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.navBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hint {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-color);
+  cursor: pointer;
+}
+
+.day:hover:not(:disabled) { border-color: var(--primary-color); }
+
+.day:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--background-color);
+}
+
+.daySelected {
+  border-color: var(--primary-color);
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.dayName {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.dayNum {
+  font-weight: 700;
+}
+
+.dayInfo {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+
+.hour {
+  padding: 0.6rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-color);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.hour:hover:not(:disabled) { border-color: var(--primary-color); }
+
+.hour:disabled {
+  background: var(--background-color);
+  color: #94a3b8;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.hourSelected {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+}
+
+.closed {
+  color: #b45309;
+  font-weight: 600;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .days { grid-template-columns: repeat(2, 1fr); }
+  .hours { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,0 +1,148 @@
+import { useState } from 'react';
+import Modal from './Modal';
+import SlotPicker from './SlotPicker';
+import PatientPicker from './PatientPicker';
+import { useAuth } from '../store/AuthContext';
+import { useData } from '../store/DataStore';
+import { fetchWithAuth } from '../utils/fetchWithAuth';
+import { STATUS_LABELS, formatDateKey } from '../utils/appointments';
+import styles from './AppointmentModal.module.css';
+
+/**
+ * Create or edit an appointment.
+ *  - appointment: existing appointment (edit / patient "Schimbă ora") or null (new)
+ *  - prefill: { doctorId, date, time, patient } for a new one (e.g. clicked slot)
+ *  - existingAppointments: the patient's other active appointments (same-day warning)
+ */
+export default function AppointmentModal({ appointment = null, prefill = {}, existingAppointments = [], onClose, onSaved }) {
+  const { user } = useAuth();
+  const { doctors } = useData();
+  const isPatient = user?.role === 'patient';
+  const editing = Boolean(appointment);
+
+  const [patient, setPatient] = useState(
+    appointment
+      ? { id: appointment.patientId, lastName: appointment.patientName, firstName: '', phone: appointment.contact }
+      : prefill.patient || null,
+  );
+  const [doctorId, setDoctorId] = useState(
+    String(appointment?.doctorId || prefill.doctorId || (user?.role === 'doctor' ? user.doctorId : '') || ''),
+  );
+  const [slot, setSlot] = useState({ date: appointment?.date || prefill.date || '', time: appointment?.time || prefill.time || '' });
+  const [status, setStatus] = useState(appointment?.status || 'confirmed');
+  const [notes, setNotes] = useState(appointment?.notes || '');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const sameDay = slot.date
+    ? existingAppointments.filter((a) => a.id !== appointment?.id && a.date === slot.date && !['cancelled', 'completed'].includes(a.status))
+    : [];
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!isPatient && !patient) return setError('Alege pacientul.');
+    if (!doctorId) return setError('Alege medicul.');
+    if (!slot.date || !slot.time) return setError('Alege ziua și ora.');
+
+    setSaving(true);
+    setError('');
+    try {
+      const body = { doctorId: doctorId === 'any' ? 'any' : Number(doctorId), date: slot.date, time: slot.time, notes };
+      if (!isPatient) { body.patientId = patient.id; body.status = status; }
+      const res = await fetchWithAuth(editing ? `/api/appointments/${appointment.id}` : '/api/appointments', {
+        method: editing ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Programarea nu a putut fi salvată.');
+      onSaved?.(data, { moved: editing });
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const title = editing ? (isPatient ? 'Schimbă ora programării' : 'Modifică programarea') : 'Programare nouă';
+
+  return (
+    <Modal isOpen onClose={onClose} title={title} wide>
+      <form onSubmit={submit} className={styles.form}>
+        {!isPatient && (
+          <div className={styles.group}>
+            <label>Pacient</label>
+            <PatientPicker value={patient} onChange={setPatient} autoFocus={!patient} />
+          </div>
+        )}
+
+        <div className={styles.row}>
+          <div className={styles.group}>
+            <label htmlFor="apt-doctor">Medic</label>
+            <select
+              id="apt-doctor"
+              className="form-control"
+              value={doctorId}
+              onChange={(e) => { setDoctorId(e.target.value); setSlot({ date: '', time: '' }); }}
+            >
+              <option value="">Alege medicul…</option>
+              {!editing && doctors.length > 1 && <option value="any">Oricare medic — primul loc liber</option>}
+              {doctors.map((d) => (
+                <option key={d.id} value={d.id}>Dr. {d.firstName} {d.lastName} — {d.specialization}</option>
+              ))}
+            </select>
+          </div>
+          {!isPatient && (
+            <div className={styles.group}>
+              <label htmlFor="apt-status">Stare</label>
+              <select id="apt-status" className="form-control" value={status} onChange={(e) => setStatus(e.target.value)}>
+                {Object.entries(STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.group}>
+          <label>Ziua și ora</label>
+          <SlotPicker
+            doctorId={doctorId}
+            value={slot}
+            onChange={setSlot}
+            ownSlot={editing && String(appointment.doctorId) === doctorId ? { date: appointment.date, time: appointment.time } : null}
+          />
+        </div>
+
+        <div className={styles.group}>
+          <label htmlFor="apt-notes">{isPatient ? 'Motivul vizitei (opțional)' : 'Observații (opțional)'}</label>
+          <textarea id="apt-notes" className="form-control" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000}
+            placeholder={isPatient ? 'ex. mă doare o măsea jos în dreapta' : ''} />
+        </div>
+
+        {sameDay.length > 0 && (
+          <p className={styles.warning} role="status">
+            {isPatient ? 'Ai deja' : 'Pacientul are deja'} o programare în această zi, la ora {sameDay.map((a) => a.time).join(', ')}.
+            {isPatient && !editing && ' Dacă vrei doar să schimbi ora, folosește „Schimbă ora” la programarea existentă.'}
+          </p>
+        )}
+
+        <div className={styles.footer}>
+          {slot.date && slot.time && (
+            <p className={styles.summary}>
+              {formatDateKey(slot.date)}, ora <strong>{slot.time}</strong>
+              {doctorId === 'any' && ' · cu primul medic liber'}
+              {isPatient && ' — clinica îți va confirma programarea.'}
+            </p>
+          )}
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <div className={styles.actions}>
+            <button type="button" className="btn btn-outline" onClick={onClose}>Renunță</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>
+              {saving ? 'Se salvează…' : editing ? 'Salvează' : 'Programează'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  );
+}

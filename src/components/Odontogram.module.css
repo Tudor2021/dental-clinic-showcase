@@ -1,0 +1,132 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* The chart scrolls horizontally inside its box on very narrow screens
+   instead of squeezing the teeth below a tappable size. */
+/* The chart sizes teeth to the space it has (container query): 16 teeth
+   per row fit a tablet; below 26px it scrolls instead of shrinking more. */
+.chart {
+  container-type: inline-size;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem 1rem;
+}
+
+.inner {
+  --gap: 5px;
+  --tooth: clamp(26px, calc((100cqw - 3.25rem - 17 * var(--gap)) / 16), 44px);
+}
+
+.sideLabels {
+  display: flex;
+  justify-content: space-between;
+  min-width: calc(16 * var(--tooth) + 17 * var(--gap) + 2rem);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.arch {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: calc(16 * var(--tooth) + 17 * var(--gap) + 2rem);
+}
+
+.halfLeft,
+.halfRight {
+  display: flex;
+  gap: var(--gap);
+  padding: 0 1rem;
+}
+
+/* Vertical midline between the patient's right and left */
+.halfLeft {
+  justify-content: flex-end;
+  border-right: 2px solid var(--text-primary);
+}
+
+.halfRight {
+  justify-content: flex-start;
+}
+
+.horizontal {
+  height: 2px;
+  background: var(--text-primary);
+  min-width: calc(16 * var(--tooth) + 17 * var(--gap) + 2rem);
+}
+
+.tooth {
+  width: var(--tooth);
+  height: var(--tooth);
+  flex: 0 0 var(--tooth);
+  border: 2px solid;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.childRow .tooth {
+  border-radius: 50%;
+  font-size: 0.8rem;
+}
+
+.tooth:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+}
+
+.tooth:focus-visible,
+.selected {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border: 2px solid;
+  border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+  .halfLeft,
+  .halfRight {
+    padding: 0 0.5rem;
+  }
+}
+
+@media print {
+  .chart { overflow: visible; }
+  .tooth { box-shadow: none !important; transform: none !important; }
+}

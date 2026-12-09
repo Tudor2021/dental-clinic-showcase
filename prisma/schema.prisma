@@ -1,0 +1,367 @@
+// Prisma schema for Dental Clinic
+// Dev:  npx prisma migrate dev
+// Prod: npx prisma migrate deploy
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Patient ────────────────────────────────────────────────
+model Patient {
+  id        Int       @id @default(autoincrement())
+  firstName String    @db.VarChar(100)
+  lastName  String    @db.VarChar(100)
+  // lower-case "last first" without diacritics, for search ("crisan" finds "Crișan")
+  searchName String   @default("") @map("search_name") @db.VarChar(210)
+  cnp       String?   @unique @db.VarChar(13)
+  birthDate DateTime? @map("birth_date") @db.Date
+  sex       String?   @db.VarChar(1) // "M" / "F"
+  phone     String    @db.VarChar(20) // normalized +40…; may be a parent's phone for children
+  email     String?   @db.VarChar(255)
+  county    String?   @db.VarChar(60)
+  city      String?   @db.VarChar(100)
+  address   String?   @db.VarChar(255)
+
+  smsConsent    Boolean   @default(false) @map("sms_consent")
+  gdprConsentAt DateTime? @map("gdpr_consent_at")
+
+  // Identity checked by staff (ID card at the desk). Self-registered patients
+  // can't see medical data until this is set.
+  verifiedAt DateTime? @map("verified_at")
+
+  isDeleted Boolean   @default(false) @map("is_deleted")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // Optional link to a login account
+  userId Int?  @unique @map("user_id")
+  user   User? @relation(fields: [userId], references: [id])
+
+  appointments   Appointment[]
+  toothRecords   ToothRecord[]
+  medicalHistory MedicalHistory?
+  files          PatientFile[]
+
+  @@index([phone])
+  @@index([lastName, firstName])
+  @@index([searchName])
+  @@map("patients")
+}
+
+// ─── MedicalHistory (anamneză, 1:1 with Patient) ────────────
+model MedicalHistory {
+  id                Int     @id @default(autoincrement())
+  allergies         String? @db.Text
+  currentMedication String? @map("current_medication") @db.Text
+
+  diabetes       Boolean @default(false)
+  hypertension   Boolean @default(false)
+  heartDisease   Boolean @default(false) @map("heart_disease")
+  anticoagulants Boolean @default(false)
+  pregnancy      Boolean @default(false)
+  hepatitis      Boolean @default(false)
+  hiv            Boolean @default(false)
+  epilepsy       Boolean @default(false)
+  asthma         Boolean @default(false)
+
+  otherConditions String? @map("other_conditions") @db.Text
+  notes           String? @db.Text
+
+  updatedById Int?     @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  patientId Int     @unique @map("patient_id")
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  @@map("medical_histories")
+}
+
+// ─── PatientFile (photos, X-rays, CT links) ─────────────────
+model PatientFile {
+  id           Int       @id @default(autoincrement())
+  kind         FileKind
+  url          String    @db.Text // Cloudinary secure URL, or external CT link
+  publicId     String?   @map("public_id") @db.VarChar(255) // Cloudinary id (null for links)
+  resourceType String?   @map("resource_type") @db.VarChar(20) // image / raw
+  format       String?   @db.VarChar(20)
+  caption      String?   @db.VarChar(255)
+  toothNumber  Int?      @map("tooth_number")
+  takenAt      DateTime? @map("taken_at") @db.Date
+  isDeleted    Boolean   @default(false) @map("is_deleted")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  uploadedById Int? @map("uploaded_by_id")
+
+  patientId Int     @map("patient_id")
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  @@index([patientId])
+  @@map("patient_files")
+}
+
+enum FileKind {
+  PHOTO_BEFORE
+  PHOTO_AFTER
+  XRAY
+  CT_LINK
+  OTHER
+
+  @@map("file_kind")
+}
+
+// ─── Doctor ─────────────────────────────────────────────────
+model Doctor {
+  id             Int      @id @default(autoincrement())
+  firstName      String   @db.VarChar(100)
+  lastName       String   @db.VarChar(100)
+  email          String?  @db.VarChar(255)
+  phone          String   @db.VarChar(20)
+  specialization String   @db.VarChar(100)
+  isDeleted      Boolean  @default(false) @map("is_deleted")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  userId Int?  @unique @map("user_id")
+  user   User? @relation(fields: [userId], references: [id])
+
+  appointments Appointment[]
+  toothHistory ToothHistory[]
+  closedDays   ClosedDay[]
+
+  @@map("doctors")
+}
+
+// ─── Appointment (fixed 1-hour slots) ───────────────────────
+// A partial unique index (see migration SQL) prevents double booking:
+//   UNIQUE (doctor_id, date, time) WHERE is_deleted = false AND status <> 'CANCELLED'
+model Appointment {
+  id        Int               @id @default(autoincrement())
+  date      DateTime          @db.Date
+  time      String            @db.VarChar(5) // "HH:00"
+  status    AppointmentStatus @default(PENDING)
+  notes     String?           @db.Text
+  isDeleted Boolean           @default(false) @map("is_deleted")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+  deletedAt DateTime?         @map("deleted_at")
+
+  patientId Int @map("patient_id")
+  doctorId  Int @map("doctor_id")
+
+  patient Patient  @relation(fields: [patientId], references: [id])
+  doctor  Doctor   @relation(fields: [doctorId], references: [id])
+  smsLogs SmsLog[]
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([date])
+  @@index([status])
+  @@map("appointments")
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  PENDING
+  COMPLETED
+  CANCELLED
+
+  @@map("appointment_status")
+}
+
+// ─── ClosedDay (holidays / doctor leave) ────────────────────
+model ClosedDay {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @db.Date
+  reason    String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // null = whole clinic closed; set = only this doctor is away
+  doctorId Int?    @map("doctor_id")
+  doctor   Doctor? @relation(fields: [doctorId], references: [id])
+
+  @@index([date])
+  @@map("closed_days")
+}
+
+// ─── ToothRecord (current state of each tooth, FDI numbering) ─
+model ToothRecord {
+  id          Int         @id @default(autoincrement())
+  toothNumber Int         @map("tooth_number") // FDI: 11–48 permanent, 51–85 primary
+  status      ToothStatus @default(HEALTHY)
+  notes       String?     @db.VarChar(500)
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  patientId Int @map("patient_id")
+
+  patient Patient        @relation(fields: [patientId], references: [id])
+  history ToothHistory[]
+
+  @@unique([patientId, toothNumber])
+  @@index([patientId])
+  @@map("tooth_records")
+}
+
+enum ToothStatus {
+  HEALTHY
+  CARIES
+  FILLED
+  ROOT_CANAL
+  CROWN
+  BRIDGE
+  IMPLANT
+  TO_EXTRACT
+  MISSING
+
+  @@map("tooth_status")
+}
+
+// ─── ToothHistory (procedure log per tooth) ─────────────────
+model ToothHistory {
+  id        Int      @id @default(autoincrement())
+  procedure String   @db.VarChar(200)
+  date      DateTime @db.Date
+  notes     String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  toothRecordId Int @map("tooth_record_id")
+  doctorId      Int @map("doctor_id")
+
+  toothRecord ToothRecord @relation(fields: [toothRecordId], references: [id])
+  doctor      Doctor      @relation(fields: [doctorId], references: [id])
+
+  @@index([toothRecordId])
+  @@map("tooth_history")
+}
+
+// ─── User (login account) ────────────────────────────────────
+model User {
+  id        Int      @id @default(autoincrement())
+  firstName String   @db.VarChar(100)
+  lastName  String   @db.VarChar(100)
+  phone     String   @unique @db.VarChar(20) // login identifier, normalized +40…
+  email     String?  @unique @db.VarChar(255) // optional; staff may log in with it
+  password  String   @db.VarChar(255) // bcrypt hash
+  isDeleted Boolean  @default(false) @map("is_deleted")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Brute-force protection (persisted so a restart doesn't reset it)
+  failedLogins Int       @default(0) @map("failed_logins")
+  lockedUntil  DateTime? @map("locked_until")
+
+  userRoles UserRole[]
+  sessions  Session[]
+  doctor    Doctor?
+  patient   Patient?
+
+  @@map("users")
+}
+
+// ─── Session (one per logged-in device) ──────────────────────
+// Only a SHA-256 hash of the refresh token is stored. The previous hash is
+// kept for a short grace period so two tabs refreshing at the same time don't
+// log each other out.
+model Session {
+  id                Int       @id @default(autoincrement())
+  tokenHash         String    @unique @map("token_hash") @db.VarChar(64)
+  previousTokenHash String?   @unique @map("previous_token_hash") @db.VarChar(64)
+  rotatedAt         DateTime? @map("rotated_at")
+  expiresAt         DateTime  @map("expires_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  userAgent         String?   @map("user_agent") @db.VarChar(255)
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ─── Role / Permission (RBAC) ────────────────────────────────
+model Role {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique @db.VarChar(50)
+  description String? @db.VarChar(255)
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique @db.VarChar(100)
+  description String? @db.VarChar(255)
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId Int @map("user_id")
+  roleId Int @map("role_id")
+
+  user User @relation(fields: [userId], references: [id])
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       Int @map("role_id")
+  permissionId Int @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ─── SmsLog (reminders sent; prevents duplicates) ───────────
+model SmsLog {
+  id         Int       @id @default(autoincrement())
+  type       SmsType
+  phone      String    @db.VarChar(20)
+  status     String    @db.VarChar(30) // SENT / FAILED / SKIPPED
+  providerId String?   @map("provider_id") @db.VarChar(100)
+  error      String?   @db.Text
+  sentAt     DateTime  @default(now()) @map("sent_at")
+
+  appointmentId Int         @map("appointment_id")
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@unique([appointmentId, type])
+  @@map("sms_logs")
+}
+
+enum SmsType {
+  REMINDER
+  CONFIRMATION
+
+  @@map("sms_type")
+}
+
+// ─── AuditLog (who changed medical data, GDPR) ──────────────
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  action    String   @db.VarChar(50) // CREATE / UPDATE / DELETE / UPLOAD
+  entity    String   @db.VarChar(50) // Patient / MedicalHistory / ToothRecord / PatientFile …
+  entityId  Int?     @map("entity_id")
+  patientId Int?     @map("patient_id")
+  details   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([patientId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

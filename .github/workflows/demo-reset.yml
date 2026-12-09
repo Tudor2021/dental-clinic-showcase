@@ -1,0 +1,28 @@
+# Resets the public demo database to fresh fictional data every night
+# (and on demand). Repository secrets: DEMO_DATABASE_URL (pooled) and
+# DEMO_DIRECT_URL (direct) of the DEMO database — never a real clinic's.
+name: Reset demo data
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    if: ${{ vars.DEMO_RESET_ENABLED == 'true' }}
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DEMO_DIRECT_URL }}
+      SEED_ALLOW_REMOTE: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run seed

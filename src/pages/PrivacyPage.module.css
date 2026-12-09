@@ -1,0 +1,30 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  line-height: 1.65;
+}
+
+.page h1 {
+  font-size: 1.9rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.page h2 {
+  font-size: 1.15rem;
+  margin: 1.75rem 0 0.4rem;
+}
+
+.back {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.draft {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  font-weight: 600;
+}
