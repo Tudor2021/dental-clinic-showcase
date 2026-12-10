@@ -171,6 +171,9 @@ async function main() {
   const addDays = (key, n) => { const d = new Date(`${key}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const leaveDay = (() => { let k = addDays(today, 9); while (!WORKING_DAYS.includes(new Date(`${k}T00:00:00Z`).getUTCDay()) || holidayName(k)) k = addDays(k, 1); return k; })();
   const REASONS = [null, null, 'Check-up', 'Toothache', 'Scaling', 'Filling', 'Post-treatment check-up', 'Sensitivity to cold', 'Child consultation', 'Whitening'];
+  // The demo patient gets a single upcoming appointment (below), so visitors can
+  // still book online: patients may hold at most 3 upcoming ones.
+  const others = patients.filter((p) => p.id !== maria.id);
   const busyPatient = new Set();
   let created = 0;
   for (let offset = -28; offset <= 14; offset++) {
@@ -181,7 +184,7 @@ async function main() {
       for (const time of SLOT_TIMES) {
         const fill = offset < 0 ? 0.55 : offset <= 3 ? 0.6 : 0.35;
         if (rnd() > fill) continue;
-        const patient = pick(patients);
+        const patient = pick(offset < 0 ? patients : others);
         const key = `${patient.id}|${date}|${time}`;
         if (busyPatient.has(key)) continue;
         busyPatient.add(key);
