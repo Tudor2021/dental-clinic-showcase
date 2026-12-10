@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'crypto';
 import { prisma } from '../store/db.js';
 import { sendSms } from '../utils/sms.js';
-import { clinicNow, DAY_NAMES } from '../../src/shared/schedule.js';
+import { clinicNow } from '../../src/shared/schedule.js';
 
 // Endpoints called by an external scheduler (GitHub Actions / cron-job.org),
 // because a sleeping free-tier server can't run its own timer reliably.
@@ -31,11 +31,12 @@ const tomorrowKey = (now = new Date()) => {
 };
 
 export const reminderText = (apt, dateKey) => {
-  const clinic = process.env.CLINIC_NAME || 'clinica stomatologica';
-  const phone = process.env.CLINIC_PHONE ? ` Pentru anulare sunati la ${process.env.CLINIC_PHONE}.` : '';
-  const [, mm, dd] = dateKey.split('-');
-  const weekday = DAY_NAMES[new Date(`${dateKey}T00:00:00Z`).getUTCDay()].toLowerCase();
-  return `Buna ziua, ${apt.patient.firstName}! Va reamintim de programarea la ${clinic} maine, ${weekday} ${dd}.${mm}, ora ${apt.time}, la Dr. ${apt.doctor.lastName}.${phone}`;
+  const clinic = process.env.CLINIC_NAME || 'the dental clinic';
+  const phone = process.env.CLINIC_PHONE ? ` To cancel, call ${process.env.CLINIC_PHONE}.` : '';
+  // "Thursday, 10 January"
+  const day = new Date(`${dateKey}T00:00:00Z`)
+    .toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+  return `Hello, ${apt.patient.firstName}! Reminder: you have an appointment at ${clinic} tomorrow, ${day}, at ${apt.time} with Dr. ${apt.doctor.lastName}.${phone}`;
 };
 
 // POST /api/cron/send-reminders — SMS for tomorrow's appointments (idempotent)

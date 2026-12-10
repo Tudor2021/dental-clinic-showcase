@@ -13,20 +13,20 @@ const fail = (msg) => { console.error(`✖ ${msg}`); process.exit(1); };
 const phone = normalizePhone(process.env.ADMIN_PHONE);
 const password = process.env.ADMIN_PASSWORD || '';
 const firstName = (process.env.ADMIN_FIRST_NAME || 'Admin').trim();
-const lastName = (process.env.ADMIN_LAST_NAME || 'Clinică').trim();
+const lastName = (process.env.ADMIN_LAST_NAME || 'Clinic').trim();
 
-if (!process.env.DATABASE_URL) fail('DATABASE_URL lipsește.');
-if (!phone) fail('ADMIN_PHONE lipsește sau e invalid (ex. 0721 123 456).');
+if (!process.env.DATABASE_URL) fail('DATABASE_URL is missing.');
+if (!phone) fail('ADMIN_PHONE is missing or invalid (e.g. 0721 123 456).');
 // The admin sees every patient file: require a real password here.
-if (password.length < 12) fail('ADMIN_PASSWORD trebuie să aibă minim 12 caractere.');
+if (password.length < 12) fail('ADMIN_PASSWORD must be at least 12 characters long.');
 
 async function main() {
   await seedRolesAndPermissions();
-  console.log('✔ Roluri și permisiuni');
+  console.log('✔ Roles and permissions');
 
   const existing = await prisma.user.findUnique({ where: { phone } });
   if (existing) {
-    console.log(`ℹ Există deja un cont cu ${phone} — nu îl modific.`);
+    console.log(`ℹ An account with ${phone} already exists — leaving it unchanged.`);
     return;
   }
   const role = await prisma.role.findUnique({ where: { name: 'admin' } });
@@ -38,10 +38,10 @@ async function main() {
       userRoles: { create: { roleId: role.id } },
     },
   });
-  console.log(`✔ Cont admin creat: ${firstName} ${lastName} (${phone})`);
-  console.log('  Medicii și asistentele se adaugă din aplicație → Administrare.');
+  console.log(`✔ Admin account created: ${firstName} ${lastName} (${phone})`);
+  console.log('  Add doctors and assistants from the app → Admin.');
 }
 
 main()
-  .catch((e) => { console.error('✖ Setup eșuat:', e.message); process.exitCode = 1; })
+  .catch((e) => { console.error('✖ Setup failed:', e.message); process.exitCode = 1; })
   .finally(() => prisma.$disconnect());

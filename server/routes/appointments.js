@@ -52,34 +52,34 @@ const dateOf = (key) => new Date(`${key}T00:00:00Z`);
  * doctor free and patient not already booked at that hour.
  */
 const assertBookable = async ({ date, time, doctorId, patientId, excludeId = null, allowPast = false }) => {
-  if (!isValidDateKey(date)) throw new SlotError('Dată invalidă.');
-  if (!isWorkingDayKey(date)) throw new SlotError(`Clinica nu lucrează ${DAY_NAMES[weekdayOfKey(date)].toLowerCase()}.`);
-  if (!isValidSlot(time)) throw new SlotError('Programările se fac din oră în oră, între 09:00 și 19:00.');
-  if (!allowPast && isPastSlot(date, time)) throw new SlotError('Nu se pot face programări în trecut.');
+  if (!isValidDateKey(date)) throw new SlotError('Invalid date.');
+  if (!isWorkingDayKey(date)) throw new SlotError(`The clinic is closed on ${DAY_NAMES[weekdayOfKey(date)]}s.`);
+  if (!isValidSlot(time)) throw new SlotError('Appointments start on the hour, between 09:00 and 19:00.');
+  if (!allowPast && isPastSlot(date, time)) throw new SlotError("Appointments can't be booked in the past.");
 
   const holiday = holidayName(date);
-  if (holiday) throw new SlotError(`Clinica este închisă: ${holiday}.`);
+  if (holiday) throw new SlotError(`The clinic is closed: ${holiday}.`);
 
   const doctor = await prisma.doctor.findFirst({ where: { id: doctorId, isDeleted: false } });
-  if (!doctor) throw new SlotError('Medicul nu există.');
+  if (!doctor) throw new SlotError('Doctor not found.');
 
   const closed = await prisma.closedDay.findFirst({
     where: { date: dateOf(date), OR: [{ doctorId: null }, { doctorId }] },
   });
-  if (closed) throw new SlotError(`Ziua nu este disponibilă: ${closed.reason}.`);
+  if (closed) throw new SlotError(`This day is not available: ${closed.reason}.`);
 
   const notSelf = excludeId ? { id: { not: excludeId } } : {};
   const taken = await prisma.appointment.findFirst({ where: { ...ACTIVE, ...notSelf, doctorId, date: dateOf(date), time } });
-  if (taken) throw new SlotError('Ora este deja ocupată. Alege altă oră.', 409);
+  if (taken) throw new SlotError('This time is already booked. Choose another one.', 409);
 
   const patientBusy = await prisma.appointment.findFirst({ where: { ...ACTIVE, ...notSelf, patientId, date: dateOf(date), time } });
-  if (patientBusy) throw new SlotError('Pacientul are deja o programare la această oră.', 409);
+  if (patientBusy) throw new SlotError('The patient already has an appointment at this time.', 409);
 };
 
 const handleError = (res, error, label) => {
   if (error instanceof SlotError) return res.status(error.status).json({ error: error.message });
   // Partial unique index on (doctor_id, date, time) — a concurrent booking won the race
-  if (error?.code === 'P2002') return res.status(409).json({ error: 'Ora este deja ocupată. Alege altă oră.' });
+  if (error?.code === 'P2002') return res.status(409).json({ error: 'This time is already booked. Choose another one.' });
   console.error(label, error);
   return res.status(500).json({ error: 'Internal server error' });
 };
@@ -95,7 +95,7 @@ router.get('/', async (req, res) => {
       if (!req.user.patientId) return res.json({ data: [], pagination: { total: 0, page, limit, totalPages: 0 } });
       where.patientId = req.user.patientId;
     } else if (!isStaff(req.user)) {
-      return res.status(403).json({ error: 'Acces interzis.' });
+      return res.status(403).json({ error: 'Access denied.' });
     } else {
       const patientId = parseId(req.query.patientId);
       if (patientId) where.patientId = patientId;
@@ -144,9 +144,9 @@ router.get('/', async (req, res) => {
 // GET /api/appointments/slots/:doctorId?dateFrom&dateTo — booked hours + days off
 router.get('/slots/:doctorId', async (req, res) => {
   const doctorId = parseId(req.params.doctorId);
-  if (!doctorId) return res.status(400).json({ error: 'Medic invalid.' });
+  if (!doctorId) return res.status(400).json({ error: 'Invalid doctor.' });
   const { dateFrom, dateTo } = req.query;
-  if (!isValidDateKey(dateFrom) || !isValidDateKey(dateTo)) return res.status(400).json({ error: 'dateFrom și dateTo (YYYY-MM-DD) sunt obligatorii.' });
+  if (!isValidDateKey(dateFrom) || !isValidDateKey(dateTo)) return res.status(400).json({ error: 'dateFrom and dateTo (YYYY-MM-DD) are required.' });
 
   try {
     const range = { gte: dateOf(dateFrom), lte: dateOf(dateTo) };
@@ -169,11 +169,11 @@ router.get('/slots/:doctorId', async (req, res) => {
 // GET /api/appointments/:id
 router.get('/:id', async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const apt = await prisma.appointment.findFirst({ where: { id, isDeleted: false }, include });
     if (!apt || (!isStaff(req.user) && apt.patientId !== req.user.patientId)) {
-      return res.status(404).json({ error: 'Programarea nu a fost găsită.' });
+      return res.status(404).json({ error: 'Appointment not found.' });
     }
     res.json(out(req, apt));
   } catch (error) {
@@ -191,26 +191,26 @@ router.post('/', async (req, res) => {
     let doctorId = anyDoctor ? null : parseId(body.doctorId);
     const { date, time } = body;
 
-    if (!staff && req.user.role !== 'patient') return res.status(403).json({ error: 'Acces interzis.' });
-    if (!patientId) return res.status(400).json({ error: 'Selectează pacientul.' });
-    if (!doctorId && !anyDoctor) return res.status(400).json({ error: 'Selectează medicul.' });
+    if (!staff && req.user.role !== 'patient') return res.status(403).json({ error: 'Access denied.' });
+    if (!patientId) return res.status(400).json({ error: 'Select a patient.' });
+    if (!doctorId && !anyDoctor) return res.status(400).json({ error: 'Select a doctor.' });
 
     const patient = await prisma.patient.findFirst({ where: { id: patientId, isDeleted: false } });
-    if (!patient) return res.status(400).json({ error: 'Pacientul nu există.' });
+    if (!patient) return res.status(400).json({ error: 'Patient not found.' });
 
     if (!staff) {
       const upcoming = await prisma.appointment.count({
         where: { ...ACTIVE, patientId, status: { in: ['PENDING', 'CONFIRMED'] }, date: { gte: dateOf(clinicNow().dateKey) } },
       });
       if (upcoming >= PATIENT_MAX_UPCOMING) {
-        return res.status(400).json({ error: `Poți avea cel mult ${PATIENT_MAX_UPCOMING} programări viitoare. Pentru mai multe, sună la clinică.` });
+        return res.status(400).json({ error: `You can have at most ${PATIENT_MAX_UPCOMING} upcoming appointments. For more, call the clinic.` });
       }
     }
 
     if (anyDoctor) {
-      // "Oricare medic": the first doctor free at that hour.
+      // "Any doctor": the first doctor free at that hour.
       const doctors = await prisma.doctor.findMany({ where: { isDeleted: false }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], select: { id: true } });
-      let lastError = new SlotError('Nu mai există niciun medic liber la această oră.', 409);
+      let lastError = new SlotError('No doctor is available at this time any more.', 409);
       for (const d of doctors) {
         try {
           await assertBookable({ date, time, doctorId: d.id, patientId });
@@ -218,8 +218,8 @@ router.post('/', async (req, res) => {
           break;
         } catch (err) {
           if (!(err instanceof SlotError)) throw err;
-          if (err.message.startsWith('Pacientul are deja')) throw err;
-          lastError = err.status === 409 ? new SlotError('Nu mai există niciun medic liber la această oră.', 409) : err;
+          if (err.message.startsWith('The patient already has')) throw err;
+          lastError = err.status === 409 ? new SlotError('No doctor is available at this time any more.', 409) : err;
         }
       }
       if (!doctorId) throw lastError;
@@ -244,18 +244,18 @@ router.post('/', async (req, res) => {
 // PUT /api/appointments/:id — staff edit anything; a patient may move or cancel their own future one
 router.put('/:id', async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const existing = await prisma.appointment.findFirst({ where: { id, isDeleted: false } });
-    if (!existing) return res.status(404).json({ error: 'Programarea nu a fost găsită.' });
+    if (!existing) return res.status(404).json({ error: 'Appointment not found.' });
 
     const body = req.body ?? {};
     const staff = isStaff(req.user);
 
     if (!staff) {
-      if (existing.patientId !== req.user.patientId) return res.status(404).json({ error: 'Programarea nu a fost găsită.' });
-      if (isPastSlot(dbDateKey(existing.date), existing.time)) return res.status(400).json({ error: 'Programarea a trecut deja.' });
-      if (['CANCELLED', 'COMPLETED'].includes(existing.status)) return res.status(400).json({ error: 'Programarea nu mai poate fi modificată.' });
+      if (existing.patientId !== req.user.patientId) return res.status(404).json({ error: 'Appointment not found.' });
+      if (isPastSlot(dbDateKey(existing.date), existing.time)) return res.status(400).json({ error: 'This appointment is already in the past.' });
+      if (['CANCELLED', 'COMPLETED'].includes(existing.status)) return res.status(400).json({ error: 'This appointment can no longer be changed.' });
       const keys = Object.keys(body);
 
       // 1) Cancel own appointment
@@ -271,7 +271,7 @@ router.put('/:id', async (req, res) => {
           doctorId: body.doctorId !== undefined ? parseId(body.doctorId) : existing.doctorId,
           patientId: existing.patientId,
         };
-        if (!next.doctorId) return res.status(400).json({ error: 'Selectează medicul.' });
+        if (!next.doctorId) return res.status(400).json({ error: 'Select a doctor.' });
         const moved = next.date !== dbDateKey(existing.date) || next.time !== existing.time || next.doctorId !== existing.doctorId;
         if (moved) await assertBookable({ ...next, excludeId: id });
         const data = {
@@ -281,7 +281,7 @@ router.put('/:id', async (req, res) => {
         const updated = await prisma.appointment.update({ where: { id }, data, include });
         return res.json(out(req, updated));
       }
-      return res.status(403).json({ error: 'Poți să îți muți sau să îți anulezi programarea.' });
+      return res.status(403).json({ error: 'You can only move or cancel your appointment.' });
     }
 
     const data = {};
@@ -291,8 +291,8 @@ router.put('/:id', async (req, res) => {
       doctorId: body.doctorId !== undefined ? parseId(body.doctorId) : existing.doctorId,
       patientId: body.patientId !== undefined ? parseId(body.patientId) : existing.patientId,
     };
-    if (!next.doctorId) return res.status(400).json({ error: 'Selectează medicul.' });
-    if (!next.patientId) return res.status(400).json({ error: 'Selectează pacientul.' });
+    if (!next.doctorId) return res.status(400).json({ error: 'Select a doctor.' });
+    if (!next.patientId) return res.status(400).json({ error: 'Select a patient.' });
 
     const slotChanged =
       next.date !== dbDateKey(existing.date) || next.time !== existing.time ||
@@ -301,17 +301,17 @@ router.put('/:id', async (req, res) => {
     let status = existing.status;
     if (body.status !== undefined) {
       status = String(body.status).toUpperCase();
-      if (!STATUSES.includes(status)) return res.status(400).json({ error: 'Status invalid.' });
+      if (!STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid status.' });
       data.status = status;
     }
     const reactivating = existing.status === 'CANCELLED' && status !== 'CANCELLED';
 
     // A moved slot must always be well-formed, even when it's being cancelled.
     if (slotChanged && (!isValidDateKey(next.date) || !isValidSlot(next.time))) {
-      return res.status(400).json({ error: 'Dată sau oră invalidă.' });
+      return res.status(400).json({ error: 'Invalid date or time.' });
     }
     if (status === 'COMPLETED' && status !== existing.status && !isPastSlot(next.date, next.time)) {
-      return res.status(400).json({ error: 'O programare poate fi marcată finalizată doar după ce a început.' });
+      return res.status(400).json({ error: 'An appointment can only be marked as completed after it has started.' });
     }
     if (status !== 'CANCELLED' && (slotChanged || reactivating)) {
       // Undoing a mistaken cancellation keeps its original (possibly past)
@@ -336,11 +336,11 @@ router.put('/:id', async (req, res) => {
 // DELETE /api/appointments/:id — soft delete (staff only; patients cancel instead)
 router.delete('/:id', async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
-  if (!isStaff(req.user)) return res.status(403).json({ error: 'Acces interzis.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
+  if (!isStaff(req.user)) return res.status(403).json({ error: 'Access denied.' });
   try {
     const existing = await prisma.appointment.findFirst({ where: { id, isDeleted: false } });
-    if (!existing) return res.status(404).json({ error: 'Programarea nu a fost găsită.' });
+    if (!existing) return res.status(404).json({ error: 'Appointment not found.' });
     await prisma.appointment.update({ where: { id }, data: { isDeleted: true, deletedAt: new Date() } });
     res.status(204).send();
   } catch (error) {

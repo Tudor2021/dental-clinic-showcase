@@ -17,7 +17,7 @@ if (isProd) {
   const keyPath = path.join(__dirname, 'certs/key.pem');
   const certPath = path.join(__dirname, 'certs/cert.pem');
   if (!fs.existsSync(keyPath) || !fs.existsSync(certPath)) {
-    console.error('Lipsesc certificatele HTTPS locale (server/certs). Rulează: npm run certs');
+    console.error('Local HTTPS certificates are missing (server/certs). Run: npm run certs');
     process.exit(1);
   }
   const sslOptions = { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) };

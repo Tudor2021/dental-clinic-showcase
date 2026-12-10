@@ -52,12 +52,12 @@ describe('Appointments: fixed hourly slots', () => {
     const holiday = romanianHolidays(year).find((h) => WORKING_DAYS.includes(new Date(`${h.date}T00:00:00Z`).getUTCDay()));
     const res = await book({ date: holiday.date, time: '10:00' });
     expect(res.status).toBe(400);
-    expect(res.body.error).toMatch(/închisă/);
+    expect(res.body.error).toMatch(/is closed/);
   });
 
   it("rejects a doctor's leave day but allows other doctors", async () => {
     const date = futureWorkingDay();
-    await prisma.closedDay.create({ data: { date: new Date(`${date}T00:00:00Z`), reason: 'Concediu', doctorId: doctor.id } });
+    await prisma.closedDay.create({ data: { date: new Date(`${date}T00:00:00Z`), reason: 'Annual leave', doctorId: doctor.id } });
     expect((await book({ date, time: '10:00' })).status).toBe(400);
     const other = await createDoctor({ lastName: 'Stan' });
     expect((await book({ date, time: '10:00', doctorId: other.id })).status).toBe(201);
@@ -97,7 +97,7 @@ describe('Appointments: fixed hourly slots', () => {
       for (const time of ['09:00', '10:00', '11:00']) expect((await book({ date, time }, client)).status).toBe(201);
       const fourth = await book({ date, time: '12:00' }, client);
       expect(fourth.status).toBe(400);
-      expect(fourth.body.error).toMatch(/cel mult 3/);
+      expect(fourth.body.error).toMatch(/at most 3/);
       expect((await book({ date, time: '12:00' })).status).toBe(201);
     });
 
@@ -135,7 +135,7 @@ describe('Appointments: fixed hourly slots', () => {
     expect(res.body.bookedSlots[date]).toEqual(['15:00']);
 
     const xmas = await staff.get(`/api/appointments/slots/${doctor.id}?dateFrom=${year}-12-24&dateTo=${year}-12-27`);
-    expect(xmas.body.closedDays[`${year}-12-25`]).toBe('Crăciunul');
+    expect(xmas.body.closedDays[`${year}-12-25`]).toBe('Christmas Day');
   });
 
   it('validates a moved slot even when cancelling, and lets staff undo a past cancellation', async () => {
@@ -153,7 +153,7 @@ describe('Appointments: fixed hourly slots', () => {
   });
 
   it('shows medical alerts (anticoagulant, allergies) to staff, never to the patient', async () => {
-    await prisma.medicalHistory.create({ data: { patientId: patient.id, anticoagulants: true, allergies: 'Penicilină' } });
+    await prisma.medicalHistory.create({ data: { patientId: patient.id, anticoagulants: true, allergies: 'Penicillin' } });
     await book({ date: futureWorkingDay(), time: '09:00' });
     const staffView = await staff.get('/api/appointments');
     expect(staffView.body.data[0].alerts.map((a) => a.key)).toEqual(['allergies', 'anticoagulants']);
@@ -167,9 +167,9 @@ describe('Appointments: fixed hourly slots', () => {
       const date = futureWorkingDay();
       const created = await book({ date, time: '09:00' });
       await staff.put(`/api/appointments/${created.body.id}`).send({ status: 'confirmed' });
-      const moved = await client.put(`/api/appointments/${created.body.id}`).send({ time: '11:00', notes: 'Durere' });
+      const moved = await client.put(`/api/appointments/${created.body.id}`).send({ time: '11:00', notes: 'Toothache' });
       expect(moved.status).toBe(200);
-      expect(moved.body).toMatchObject({ time: '11:00', status: 'pending', notes: 'Durere' });
+      expect(moved.body).toMatchObject({ time: '11:00', status: 'pending', notes: 'Toothache' });
       // can't change status or patient, can't move into a taken slot
       expect((await client.put(`/api/appointments/${created.body.id}`).send({ status: 'confirmed' })).status).toBe(403);
       const other = await createPatient();

@@ -63,6 +63,6 @@ describe('SMS reminders', () => {
 
   it('writes the message without diacritics (cheaper GSM-7 SMS)', () => {
     const text = reminderText({ time: '09:00', patient: { firstName: 'Ștefan' }, doctor: { lastName: 'Țăranu' } }, '2030-01-10');
-    expect(stripDiacritics(text)).toMatch(/Stefan.*joi 10\.01, ora 09:00, la Dr\. Taranu/);
+    expect(stripDiacritics(text)).toMatch(/Stefan.*tomorrow, Thursday,? 10 January, at 09:00 with Dr\. Taranu/);
   });
 });

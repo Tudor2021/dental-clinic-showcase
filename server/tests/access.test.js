@@ -10,7 +10,7 @@ describe('Role checks on other routes', () => {
     const doctor = await createDoctor({ phone: '+40721000999' });
     const patient = await createPatient();
     const res = await as(patientToken(patient)).get('/api/doctors');
-    expect(res.body[0]).toEqual({ id: doctor.id, firstName: 'Andrei', lastName: 'Popa', specialization: 'Generală' });
+    expect(res.body[0]).toEqual({ id: doctor.id, firstName: 'Andrei', lastName: 'Popa', specialization: 'General' });
     expect((await as(patientToken(patient)).put(`/api/doctors/${doctor.id}`).send({ lastName: 'X' })).status).toBe(403);
     expect((await as(doctorToken(doctor)).put(`/api/doctors/${doctor.id}`).send({ lastName: 'X' })).status).toBe(403);
     expect((await as(await adminToken()).put(`/api/doctors/${doctor.id}`).send({ lastName: 'Ionescu' })).body.lastName).toBe('Ionescu');
@@ -19,11 +19,11 @@ describe('Role checks on other routes', () => {
   it('only admins manage accounts and closed days', async () => {
     expect((await as(await assistantToken()).get('/api/admin/users')).status).toBe(403);
     expect((await as(await assistantToken()).post('/api/closed-days').send({ date: '2030-01-10', reason: 'x' })).status).toBe(403);
-    expect((await as(await adminToken()).post('/api/closed-days').send({ date: '2030-01-10', reason: 'Inventar' })).status).toBe(201);
+    expect((await as(await adminToken()).post('/api/closed-days').send({ date: '2030-01-10', reason: 'Stocktaking' })).status).toBe(201);
   });
 
   it('admin creates a doctor account that can log in by phone', async () => {
-    const doctor = { firstName: 'Ioana', lastName: 'Dumitrescu', phone: '0721 201 002', role: 'doctor', specialization: 'Endodonție' };
+    const doctor = { firstName: 'Ioana', lastName: 'Dumitrescu', phone: '0721 201 002', role: 'doctor', specialization: 'Endodontics' };
     // Staff open every patient file: a short PIN is not accepted for them
     expect((await as(await adminToken()).post('/api/admin/users').send({ ...doctor, password: '1234567' })).status).toBe(400);
     const res = await as(await adminToken()).post('/api/admin/users').send({ ...doctor, password: 'doctor123' });

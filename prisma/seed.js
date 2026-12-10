@@ -53,13 +53,13 @@ async function main() {
   console.log('  ✅ Roles & permissions');
 
   // ─── Staff ───────────────────────────────────────────────────
-  await createUser({ firstName: 'Admin', lastName: 'Clinică', phone: '+40700000001', email: 'admin@clinic.ro', password: 'admin123', roleName: 'admin' });
+  await createUser({ firstName: 'Admin', lastName: 'Clinic', phone: '+40700000001', email: 'admin@clinic.ro', password: 'admin123', roleName: 'admin' });
   await createUser({ firstName: 'Elena', lastName: 'Marin', phone: '+40700000002', password: 'asistent123', roleName: 'assistant' });
 
   const doctorDefs = [
-    { firstName: 'Andrei', lastName: 'Popa', phone: '+40721201001', specialization: 'Stomatologie generală' },
-    { firstName: 'Ioana', lastName: 'Dumitrescu', phone: '+40721201002', specialization: 'Endodonție' },
-    { firstName: 'Mihai', lastName: 'Stan', phone: '+40721201003', specialization: 'Ortodonție' },
+    { firstName: 'Andrei', lastName: 'Popa', phone: '+40721201001', specialization: 'General dentistry' },
+    { firstName: 'Ioana', lastName: 'Dumitrescu', phone: '+40721201002', specialization: 'Endodontics' },
+    { firstName: 'Mihai', lastName: 'Stan', phone: '+40721201003', specialization: 'Orthodontics' },
   ];
   const doctors = [];
   for (const d of doctorDefs) {
@@ -118,16 +118,16 @@ async function main() {
   console.log(`  ✅ Patients (${patients.length})`);
 
   // ─── Medical history ─────────────────────────────────────────
-  await prisma.medicalHistory.create({ data: { patientId: maria.id, hypertension: true, anticoagulants: true, allergies: 'Penicilină', currentMedication: 'Sintrom 4 mg, Prestarium 5 mg' } });
+  await prisma.medicalHistory.create({ data: { patientId: maria.id, hypertension: true, anticoagulants: true, allergies: 'Penicillin', currentMedication: 'Acenocoumarol 4 mg, Perindopril 5 mg' } });
   await prisma.medicalHistory.create({ data: { patientId: gheorghe.id, diabetes: true, currentMedication: 'Metformin 1000 mg' } });
-  await prisma.medicalHistory.create({ data: { patientId: luca.id, asthma: true, notes: 'Însoțit de mamă (Ana Rusu).' } });
+  await prisma.medicalHistory.create({ data: { patientId: luca.id, asthma: true, notes: 'Accompanied by his mother (Ana Rusu).' } });
   for (const p of patients.slice(5)) {
     if (rnd() < 0.5) continue;
     await prisma.medicalHistory.create({
       data: {
         patientId: p.id,
         hypertension: rnd() < 0.3, diabetes: rnd() < 0.15, heartDisease: rnd() < 0.1, anticoagulants: rnd() < 0.1,
-        allergies: rnd() < 0.2 ? pick(['Latex', 'Penicilină', 'Ibuprofen', 'Lidocaină']) : null,
+        allergies: rnd() < 0.2 ? pick(['Latex', 'Penicillin', 'Ibuprofen', 'Lidocaine']) : null,
       },
     });
   }
@@ -135,10 +135,10 @@ async function main() {
   // ─── Teeth (FDI) ─────────────────────────────────────────────
   const teeth = [
     [maria.id, 18, 'MISSING'], [maria.id, 28, 'MISSING'], [maria.id, 38, 'MISSING'], [maria.id, 48, 'MISSING'],
-    [maria.id, 36, 'CROWN', 'Coroană metalo-ceramică 2019'], [maria.id, 46, 'IMPLANT'], [maria.id, 25, 'CARIES', 'Carie distală'],
-    [gheorghe.id, 16, 'ROOT_CANAL'], [gheorghe.id, 26, 'FILLED'], [gheorghe.id, 47, 'TO_EXTRACT', 'Rest radicular'],
+    [maria.id, 36, 'CROWN', 'Metal-ceramic crown, 2019'], [maria.id, 46, 'IMPLANT'], [maria.id, 25, 'CARIES', 'Distal caries'],
+    [gheorghe.id, 16, 'ROOT_CANAL'], [gheorghe.id, 26, 'FILLED'], [gheorghe.id, 47, 'TO_EXTRACT', 'Retained root'],
     [ana.id, 14, 'FILLED'], [ana.id, 37, 'CARIES'],
-    [luca.id, 54, 'CARIES', 'Carie ocluzală'], [luca.id, 75, 'FILLED'], [luca.id, 81, 'MISSING', 'Exfoliat'],
+    [luca.id, 54, 'CARIES', 'Occlusal caries'], [luca.id, 75, 'FILLED'], [luca.id, 81, 'MISSING', 'Exfoliated'],
   ];
   const ADULT = [11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48];
   const WEIGHTED = ['FILLED', 'FILLED', 'FILLED', 'CARIES', 'CARIES', 'ROOT_CANAL', 'CROWN', 'MISSING', 'MISSING', 'IMPLANT', 'TO_EXTRACT', 'BRIDGE'];
@@ -156,21 +156,21 @@ async function main() {
     await prisma.toothRecord.create({ data: { patientId, toothNumber, status, notes: notes ?? null } });
   }
   // Treatment history on some treated teeth
-  const PROCEDURE = { FILLED: 'Obturație compozit', ROOT_CANAL: 'Tratament endodontic', CROWN: 'Coroană metalo-ceramică', IMPLANT: 'Implant dentar', MISSING: 'Extracție' };
+  const PROCEDURE = { FILLED: 'Composite filling', ROOT_CANAL: 'Root canal treatment', CROWN: 'Metal-ceramic crown', IMPLANT: 'Dental implant', MISSING: 'Extraction' };
   const treated = await prisma.toothRecord.findMany({ where: { status: { in: Object.keys(PROCEDURE) } } });
   for (const r of treated) {
     if (rnd() < 0.4) continue;
     const date = new Date(Date.UTC(2021 + Math.floor(rnd() * 5), Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 27)));
     await prisma.toothHistory.create({ data: { toothRecordId: r.id, doctorId: pick(doctors).id, procedure: PROCEDURE[r.status], date } });
   }
-  await prisma.patientFile.create({ data: { patientId: maria.id, kind: 'CT_LINK', url: 'https://example.com/ct/demo-maria-ionescu', caption: 'CT maxilar (demo)' } });
+  await prisma.patientFile.create({ data: { patientId: maria.id, kind: 'CT_LINK', url: 'https://example.com/ct/demo-maria-ionescu', caption: 'Upper jaw CT (demo)' } });
   console.log(`  ✅ Teeth (${teeth.length} records)`);
 
   // ─── Appointments: past 4 weeks, today, next 2 weeks ────────
   const today = clinicNow().dateKey;
   const addDays = (key, n) => { const d = new Date(`${key}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const leaveDay = (() => { let k = addDays(today, 9); while (!WORKING_DAYS.includes(new Date(`${k}T00:00:00Z`).getUTCDay()) || holidayName(k)) k = addDays(k, 1); return k; })();
-  const REASONS = [null, null, 'Control', 'Durere măsea', 'Detartraj', 'Obturație', 'Control după tratament', 'Sensibilitate la rece', 'Consultație copil', 'Albire'];
+  const REASONS = [null, null, 'Check-up', 'Toothache', 'Scaling', 'Filling', 'Post-treatment check-up', 'Sensitivity to cold', 'Child consultation', 'Whitening'];
   const busyPatient = new Set();
   let created = 0;
   for (let offset = -28; offset <= 14; offset++) {
@@ -204,7 +204,7 @@ async function main() {
       if (!WORKING_DAYS.includes(new Date(`${date}T00:00:00Z`).getUTCDay()) || holidayName(date)) continue;
       const taken = await prisma.appointment.findFirst({ where: { doctorId: doctors[0].id, date: new Date(`${date}T00:00:00Z`), time: '10:00', status: { not: 'CANCELLED' } } });
       if (taken) continue;
-      await prisma.appointment.create({ data: { date: new Date(`${date}T00:00:00Z`), time: '10:00', status: 'CONFIRMED', notes: 'Control obturație 25', patientId: maria.id, doctorId: doctors[0].id } });
+      await prisma.appointment.create({ data: { date: new Date(`${date}T00:00:00Z`), time: '10:00', status: 'CONFIRMED', notes: 'Check filling on tooth 25', patientId: maria.id, doctorId: doctors[0].id } });
       created++;
       break;
     }
@@ -212,15 +212,15 @@ async function main() {
   console.log(`  ✅ Appointments (${created})`);
 
   // ─── Closed days (legal holidays are computed automatically) ─
-  await prisma.closedDay.create({ data: { date: new Date(`${leaveDay}T00:00:00Z`), reason: 'Concediu', doctorId: doctors[1].id } });
+  await prisma.closedDay.create({ data: { date: new Date(`${leaveDay}T00:00:00Z`), reason: 'Annual leave', doctorId: doctors[1].id } });
   console.log('  ✅ Closed days');
 
   console.log('\n🎉 Seed complete!\n');
-  console.log('Demo accounts (telefon / parolă):');
-  console.log('  Admin      → 0700 000 001 / admin123   (sau admin@clinic.ro)');
-  console.log('  Asistentă  → 0700 000 002 / asistent123');
-  console.log('  Medic      → 0721 201 001 / doctor123');
-  console.log('  Pacient    → 0741 101 001 / pacient123');
+  console.log('Demo accounts (phone / password):');
+  console.log('  Admin      → 0700 000 001 / admin123   (or admin@clinic.ro)');
+  console.log('  Reception  → 0700 000 002 / asistent123');
+  console.log('  Doctor     → 0721 201 001 / doctor123');
+  console.log('  Patient    → 0741 101 001 / pacient123');
 }
 
 main()

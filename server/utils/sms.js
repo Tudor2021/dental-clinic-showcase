@@ -20,7 +20,7 @@ const sendTwilio = async (to, body) => {
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
   const from = process.env.TWILIO_FROM;
-  if (!sid || !token || !from) throw new Error('Twilio nu este configurat (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM).');
+  if (!sid || !token || !from) throw new Error('Twilio is not configured (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM).');
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
     method: 'POST',
     headers: {
@@ -48,5 +48,5 @@ export const sendSms = async (to, text) => {
     else console.log(`[SMS → ${to}] ${body}`);
     return { providerId: null, skipped: true };
   }
-  throw new Error(`SMS_PROVIDER necunoscut: ${provider}`);
+  throw new Error(`Unknown SMS_PROVIDER: ${provider}`);
 };

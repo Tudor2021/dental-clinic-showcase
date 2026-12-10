@@ -50,7 +50,7 @@ model Patient {
   @@map("patients")
 }
 
-// ─── MedicalHistory (anamneză, 1:1 with Patient) ────────────
+// ─── MedicalHistory (1:1 with Patient) ──────────────────────
 model MedicalHistory {
   id                Int     @id @default(autoincrement())
   allergies         String? @db.Text

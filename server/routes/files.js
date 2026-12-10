@@ -53,17 +53,17 @@ fileContentRouter.get('/:id/content', async (req, res) => {
   try {
     claims = jwt.verify(String(req.query.t || ''), linkSecret());
   } catch {
-    return res.status(403).json({ error: 'Link expirat. Reîncarcă pagina.' });
+    return res.status(403).json({ error: 'Link expired. Reload the page.' });
   }
   const id = parseId(req.params.id);
-  if (!id || claims.fid !== id) return res.status(403).json({ error: 'Link invalid.' });
+  if (!id || claims.fid !== id) return res.status(403).json({ error: 'Invalid link.' });
   try {
     const file = await prisma.patientFile.findFirst({ where: { id, isDeleted: false } });
-    if (!file?.publicId) return res.status(404).json({ error: 'Fișierul nu există.' });
-    if (!isStorageConfigured()) return res.status(503).json({ error: 'Stocarea nu este configurată.' });
+    if (!file?.publicId) return res.status(404).json({ error: 'File not found.' });
+    if (!isStorageConfigured()) return res.status(503).json({ error: 'File storage is not configured.' });
 
     const upstream = await fetch(signedUrl(file, { thumbnail: claims.th === 1 }));
-    if (!upstream.ok || !upstream.body) return res.status(502).json({ error: 'Fișierul nu a putut fi încărcat.' });
+    if (!upstream.ok || !upstream.body) return res.status(502).json({ error: 'The file could not be loaded.' });
     res.set({
       'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
       'Cache-Control': 'private, max-age=900',
@@ -84,11 +84,11 @@ const parseMeta = (body = {}) => {
   if (body.caption) meta.caption = String(body.caption).trim().slice(0, 255) || null;
   if (body.toothNumber) {
     const n = parseId(body.toothNumber);
-    if (!n || !isValidFdi(n)) throw new Error('Număr de dinte invalid.');
+    if (!n || !isValidFdi(n)) throw new Error('Invalid tooth number.');
     meta.toothNumber = n;
   }
   if (body.takenAt) {
-    if (!isValidDateKey(body.takenAt)) throw new Error('Dată invalidă.');
+    if (!isValidDateKey(body.takenAt)) throw new Error('Invalid date.');
     meta.takenAt = new Date(`${body.takenAt}T00:00:00Z`);
   }
   return meta;
@@ -114,23 +114,23 @@ router.post(
   requireRole(CLINICAL_ROLES),
   requirePatientAccess(),
   (req, res, next) => {
-    if (!isStorageConfigured()) return res.status(503).json({ error: 'Încărcarea fișierelor nu este configurată pe server (Cloudinary).' });
+    if (!isStorageConfigured()) return res.status(503).json({ error: 'File upload is not configured on the server (Cloudinary).' });
     upload.single('file')(req, res, (err) => {
-      if (err?.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Fișierul depășește 15 MB.' });
-      if (err) return res.status(400).json({ error: 'Fișier invalid.' });
+      if (err?.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'The file is larger than 15 MB.' });
+      if (err) return res.status(400).json({ error: 'Invalid file.' });
       next();
     });
   },
   async (req, res) => {
-    if (!req.file) return res.status(400).json({ error: 'Alege o imagine (JPG, PNG, WEBP, HEIC) sau un PDF.' });
+    if (!req.file) return res.status(400).json({ error: 'Choose an image (JPG, PNG, WEBP, HEIC) or a PDF.' });
     const kind = String(req.body?.kind || '').toUpperCase();
-    if (!KINDS.includes(kind)) return res.status(400).json({ error: 'Tip de fișier invalid.' });
+    if (!KINDS.includes(kind)) return res.status(400).json({ error: 'Invalid file type.' });
     let meta;
     try { meta = parseMeta(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
 
     try {
       const patient = await prisma.patient.findFirst({ where: { id: req.patientId, isDeleted: false } });
-      if (!patient) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+      if (!patient) return res.status(404).json({ error: 'Patient not found.' });
 
       const result = await uploadBuffer(req.file.buffer, { patientId: req.patientId });
       const created = await prisma.patientFile.create({
@@ -149,7 +149,7 @@ router.post(
       res.status(201).json(format(created));
     } catch (error) {
       console.error('POST files error:', error);
-      res.status(502).json({ error: 'Încărcarea a eșuat. Încearcă din nou.' });
+      res.status(502).json({ error: 'Upload failed. Try again.' });
     }
   },
 );
@@ -162,13 +162,13 @@ router.post('/patients/:patientId/links', requireRole(CLINICAL_ROLES), requirePa
     url = new URL(raw);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
   } catch {
-    return res.status(400).json({ error: 'Link invalid (trebuie să înceapă cu https://).' });
+    return res.status(400).json({ error: 'Invalid link (it must start with https://).' });
   }
   let meta;
   try { meta = parseMeta(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
   try {
     const patient = await prisma.patient.findFirst({ where: { id: req.patientId, isDeleted: false } });
-    if (!patient) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!patient) return res.status(404).json({ error: 'Patient not found.' });
     const created = await prisma.patientFile.create({
       data: { kind: 'CT_LINK', url: url.toString(), uploadedById: req.user.userId, patientId: req.patientId, ...meta },
     });
@@ -184,10 +184,10 @@ router.post('/patients/:patientId/links', requireRole(CLINICAL_ROLES), requirePa
 // so the Cloudinary asset is kept and simply hidden from the patient file.
 router.delete('/files/:id', requireRole(CLINICAL_ROLES), async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const file = await prisma.patientFile.findFirst({ where: { id, isDeleted: false } });
-    if (!file) return res.status(404).json({ error: 'Fișierul nu există.' });
+    if (!file) return res.status(404).json({ error: 'File not found.' });
     await prisma.patientFile.update({ where: { id }, data: { isDeleted: true } });
     await logAudit(req, { action: 'DELETE', entity: 'PatientFile', entityId: id, patientId: file.patientId, details: { kind: file.kind } });
     res.status(204).send();

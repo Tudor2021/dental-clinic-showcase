@@ -39,8 +39,8 @@ router.get('/', async (req, res) => {
 router.post('/', requireRole(['admin']), async (req, res) => {
   const { date, reason } = req.body ?? {};
   const doctorId = req.body?.doctorId ? parseId(req.body.doctorId) : null;
-  if (!isValidDateKey(date)) return res.status(400).json({ error: 'Dată invalidă.' });
-  if (!reason || !String(reason).trim()) return res.status(400).json({ error: 'Motivul este obligatoriu.' });
+  if (!isValidDateKey(date)) return res.status(400).json({ error: 'Invalid date.' });
+  if (!reason || !String(reason).trim()) return res.status(400).json({ error: 'A reason is required.' });
   try {
     const created = await prisma.closedDay.create({
       data: { date: new Date(`${date}T00:00:00Z`), reason: String(reason).trim().slice(0, 200), doctorId },
@@ -55,12 +55,12 @@ router.post('/', requireRole(['admin']), async (req, res) => {
 
 router.delete('/:id', requireRole(['admin']), async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     await prisma.closedDay.delete({ where: { id } });
     res.status(204).send();
   } catch (error) {
-    if (error?.code === 'P2025') return res.status(404).json({ error: 'Nu există.' });
+    if (error?.code === 'P2025') return res.status(404).json({ error: 'Not found.' });
     console.error('DELETE /api/closed-days/:id error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }

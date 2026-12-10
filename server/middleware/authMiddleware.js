@@ -29,7 +29,7 @@ export const verifyToken = async (req, res, next) => {
         doctor: { select: { id: true, isDeleted: true } },
       },
     });
-    if (!user || user.isDeleted) return res.status(401).json({ error: 'Contul nu mai este activ.' });
+    if (!user || user.isDeleted) return res.status(401).json({ error: 'This account is no longer active.' });
 
     req.user = {
       userId: user.id,

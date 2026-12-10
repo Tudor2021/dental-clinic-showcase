@@ -18,13 +18,13 @@ export const parseId = (value) => {
 // Express middleware: 403 unless the caller may read :patientId.
 export const requirePatientAccess = (param = 'patientId') => (req, res, next) => {
   const patientId = parseId(req.params[param]);
-  if (!patientId) return res.status(400).json({ error: 'ID pacient invalid.' });
-  if (!canReadPatient(req.user, patientId)) return res.status(403).json({ error: 'Acces interzis.' });
+  if (!patientId) return res.status(400).json({ error: 'Invalid patient ID.' });
+  if (!canReadPatient(req.user, patientId)) return res.status(403).json({ error: 'Access denied.' });
   req.patientId = patientId;
   next();
 };
 
-export const UNVERIFIED_MESSAGE = 'Fișa medicală devine vizibilă după ce clinica îți confirmă identitatea la cabinet.';
+export const UNVERIFIED_MESSAGE = 'Your medical file becomes visible once the clinic has confirmed your identity in person.';
 
 // Medical data (teeth, files, history) for a patient account is shown only
 // after staff verified the identity — stops someone who self-registered with
@@ -40,6 +40,6 @@ export const requireVerifiedPatient = (req, res, next) => {
 // demo for the next visitor (deleting accounts, changing demo logins).
 export const IS_DEMO_MODE = process.env.DEMO_MODE === 'true';
 export const blockInDemo = (req, res, next) => {
-  if (IS_DEMO_MODE) return res.status(403).json({ error: 'Acțiune dezactivată în demo (ar strica demo-ul pentru ceilalți vizitatori).' });
+  if (IS_DEMO_MODE) return res.status(403).json({ error: 'This action is disabled in the demo (it would break it for other visitors).' });
   next();
 };

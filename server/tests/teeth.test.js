@@ -28,8 +28,8 @@ describe('Teeth (FDI odontogram)', () => {
   it('marks a tooth as missing and keeps one record per tooth', async () => {
     const client = as(doctorToken(doctor));
     await client.put(url(36)).send({ status: 'CARIES' });
-    const res = await client.put(url(36)).send({ status: 'MISSING', notes: 'Extras 2024' });
-    expect(res.body).toMatchObject({ toothNumber: 36, status: 'MISSING', notes: 'Extras 2024' });
+    const res = await client.put(url(36)).send({ status: 'MISSING', notes: 'Extracted 2024' });
+    expect(res.body).toMatchObject({ toothNumber: 36, status: 'MISSING', notes: 'Extracted 2024' });
     expect(await prisma.toothRecord.count({ where: { patientId: patient.id } })).toBe(1);
   });
 
@@ -39,11 +39,11 @@ describe('Teeth (FDI odontogram)', () => {
   });
 
   it('logs treatments with the logged-in doctor by default', async () => {
-    const res = await as(doctorToken(doctor)).post(`${url(46)}/history`).send({ procedure: 'Obturație', date: '2026-01-10' });
+    const res = await as(doctorToken(doctor)).post(`${url(46)}/history`).send({ procedure: 'Filling', date: '2026-01-10' });
     expect(res.status).toBe(201);
     expect(res.body.doctor.id).toBe(doctor.id);
     const list = await as(patientToken(patient)).get(`/api/teeth/patient/${patient.id}`);
-    expect(list.body[0].history[0].procedure).toBe('Obturație');
+    expect(list.body[0].history[0].procedure).toBe('Filling');
   });
 
   it('only doctors and admins may edit; patients read only their own', async () => {
@@ -56,7 +56,7 @@ describe('Teeth (FDI odontogram)', () => {
   it('a treatment can update the tooth status in the same step (caries → filled)', async () => {
     const client = as(doctorToken(doctor));
     await client.put(url(36)).send({ status: 'CARIES' });
-    const res = await client.post(`${url(36)}/history`).send({ procedure: 'Obturație compozit', status: 'FILLED' });
+    const res = await client.post(`${url(36)}/history`).send({ procedure: 'Composite filling', status: 'FILLED' });
     expect(res.status).toBe(201);
     const list = await client.get(`/api/teeth/patient/${patient.id}`);
     expect(list.body.find((r) => r.toothNumber === 36).status).toBe('FILLED');
