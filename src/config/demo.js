@@ -3,8 +3,8 @@
 export const IS_DEMO = import.meta.env.VITE_DEMO === 'true';
 
 export const DEMO_ACCOUNTS = [
-  { role: 'Medic', hint: 'odontogramă, fișe, programul zilei', phone: '0721 201 001', password: 'doctor123' },
-  { role: 'Recepție', hint: 'pacienți noi, programări, confirmări', phone: '0700 000 002', password: 'asistent123' },
-  { role: 'Pacient', hint: 'programare online de pe telefon', phone: '0741 101 001', password: 'pacient123' },
-  { role: 'Admin', hint: 'conturi de personal, zile libere', phone: '0700 000 001', password: 'admin123' },
+  { role: 'Doctor', hint: 'dental chart, patient files, day view', phone: '0721 201 001', password: 'doctor123' },
+  { role: 'Reception', hint: 'new patients, bookings, confirmations', phone: '0700 000 002', password: 'asistent123' },
+  { role: 'Patient', hint: 'online booking from a phone', phone: '0741 101 001', password: 'pacient123' },
+  { role: 'Admin', hint: 'staff accounts, days off', phone: '0700 000 001', password: 'admin123' },
 ];

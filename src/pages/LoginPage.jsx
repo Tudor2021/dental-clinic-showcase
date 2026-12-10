@@ -31,7 +31,7 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!identifier.trim() || !password) {
-      setError('Introdu numărul de telefon și parola.');
+      setError('Enter your phone number and password.');
       return;
     }
     setLoading(true);
@@ -54,12 +54,12 @@ export default function LoginPage() {
           <span className={styles.brand}>DentalCare Pro</span>
         </Link>
 
-        <h1 className={styles.title}>Autentificare</h1>
-        <p className={styles.subtitle}>Intră cu numărul de telefon și parola ta (cea aleasă la înregistrare sau primită la clinică).</p>
+        <h1 className={styles.title}>Log in</h1>
+        <p className={styles.subtitle}>Use your phone number and password (the one you chose at sign-up or received at the clinic).</p>
 
         {IS_DEMO && (
           <div className={styles.demoBox}>
-            <div className={styles.demoTitle}>Demo — intră cu un cont de test:</div>
+            <div className={styles.demoTitle}>Demo — log in with a test account:</div>
             <div className={styles.demoGrid}>
               {DEMO_ACCOUNTS.map((a) => (
                 <button key={a.role} type="button" className={styles.demoBtn} onClick={() => quickLogin(a)} disabled={loading}>
@@ -75,7 +75,7 @@ export default function LoginPage() {
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="login-phone">Număr de telefon</label>
+            <label className={styles.label} htmlFor="login-phone">Phone number</label>
             <input
               id="login-phone"
               className={`${styles.input} ${styles.inputLarge}`}
@@ -89,7 +89,7 @@ export default function LoginPage() {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="login-password">Parolă</label>
+            <label className={styles.label} htmlFor="login-password">Password</label>
             <div className={styles.passwordRow}>
               <input
                 id="login-password"
@@ -103,7 +103,7 @@ export default function LoginPage() {
                 type="button"
                 className={styles.eyeBtn}
                 onClick={() => setShowPassword((s) => !s)}
-                aria-label={showPassword ? 'Ascunde parola' : 'Arată parola'}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
@@ -111,17 +111,17 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className={`${styles.submit} ${styles.submitLarge}`} disabled={loading}>
-            {loading ? 'Se verifică…' : 'Intră în cont'}
+            {loading ? 'Checking…' : 'Log in'}
           </button>
         </form>
 
         <p className={styles.footer}>
-          Ai uitat parola? Sună la clinică{CLINIC.phone && (
-            <> la <a className={styles.link} href={`tel:${CLINIC.phone.replace(/\s/g, '')}`}>{CLINIC.phone}</a></>
-          )} și ți-o resetăm.
+          Forgot your password? Call the clinic{CLINIC.phone && (
+            <> at <a className={styles.link} href={`tel:${CLINIC.phone.replace(/\s/g, '')}`}>{CLINIC.phone}</a></>
+          )} and we'll reset it.
         </p>
         <p className={styles.footer}>
-          Nu ai cont? <Link to="/register" className={styles.link}>Creează unul</Link>
+          No account yet? <Link to="/register" className={styles.link}>Create one</Link>
         </p>
       </div>
     </div>

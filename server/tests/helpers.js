@@ -58,7 +58,7 @@ const nextPhone = () => `+407${String(10000000 + ++seq).padStart(8, '0')}`;
 export async function createDoctor(overrides = {}) {
   const user = await createStaffUser({ role: 'doctor' });
   return prisma.doctor.create({
-    data: { firstName: 'Andrei', lastName: 'Popa', phone: nextPhone(), specialization: 'Generală', userId: user.id, ...overrides },
+    data: { firstName: 'Andrei', lastName: 'Popa', phone: nextPhone(), specialization: 'General', userId: user.id, ...overrides },
   });
 }
 

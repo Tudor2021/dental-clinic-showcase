@@ -5,7 +5,7 @@ import { SLOT_TIMES, WORKING_DAYS, DAY_NAMES, toDateKey, isPastSlot, clinicNow }
 import styles from './SlotPicker.module.css';
 
 const DAYS_PER_PAGE = 8; // two working weeks
-const MONTHS = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sep.', 'oct.', 'nov.', 'dec.'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // Working days (Mon/Tue/Thu/Fri) starting at `fromKey`
 const workingDaysFrom = (fromKey, count) => {
@@ -68,7 +68,7 @@ export default function SlotPicker({ doctorId, value, onChange, ownSlot = null }
     return () => { cancelled = true; };
   }, [doctorId, days, fetchDoctorSlots, doctors]);
 
-  if (!doctorId) return <p className={styles.hint}>Alege întâi medicul.</p>;
+  if (!doctorId) return <p className={styles.hint}>Choose a doctor first.</p>;
 
   const isBooked = (date, time) =>
     (data.bookedSlots[date] || []).includes(time) && !(ownSlot && ownSlot.date === date && ownSlot.time === time);
@@ -94,11 +94,11 @@ export default function SlotPicker({ doctorId, value, onChange, ownSlot = null }
   return (
     <div className={styles.picker}>
       <div className={styles.daysHeader}>
-        <button type="button" className={styles.navBtn} onClick={goBack} disabled={!canGoBack} aria-label="Zilele anterioare">
+        <button type="button" className={styles.navBtn} onClick={goBack} disabled={!canGoBack} aria-label="Previous days">
           <ChevronLeft size={18} />
         </button>
-        <span className={styles.hint}>{loading ? 'Se încarcă…' : 'Alege ziua'}</span>
-        <button type="button" className={styles.navBtn} onClick={() => setPageStart(nextDayKey(days[days.length - 1]))} aria-label="Zilele următoare">
+        <span className={styles.hint}>{loading ? 'Loading…' : 'Choose a day'}</span>
+        <button type="button" className={styles.navBtn} onClick={() => setPageStart(nextDayKey(days[days.length - 1]))} aria-label="Next days">
           <ChevronRight size={18} />
         </button>
       </div>
@@ -116,12 +116,12 @@ export default function SlotPicker({ doctorId, value, onChange, ownSlot = null }
               className={`${styles.day} ${selectedDate === key ? styles.daySelected : ''}`}
               disabled={disabled && selectedDate !== key}
               onClick={() => onChange({ date: key, time: '' })}
-              title={closed || (free === 0 ? 'Nicio oră liberă' : `${free} ore libere`)}
-              aria-label={`${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}: ${closed ? `închis (${closed})` : free === 0 ? 'plin' : `${free} ore libere`}`}
+              title={closed || (free === 0 ? 'No free slots' : `${free} free ${free === 1 ? 'slot' : 'slots'}`)}
+              aria-label={`${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}: ${closed ? `closed (${closed})` : free === 0 ? 'fully booked' : `${free} free ${free === 1 ? 'slot' : 'slots'}`}`}
             >
               <span className={styles.dayName}>{DAY_NAMES[d.getDay()]}</span>
               <span className={styles.dayNum}>{d.getDate()} {MONTHS[d.getMonth()]}</span>
-              <span className={styles.dayInfo}>{closed ? `Închis · ${closed}` : free === 0 ? 'Plin' : `${free} ${free === 1 ? 'oră liberă' : 'ore libere'}`}</span>
+              <span className={styles.dayInfo}>{closed ? `Closed · ${closed}` : free === 0 ? 'Full' : `${free} free ${free === 1 ? 'slot' : 'slots'}`}</span>
             </button>
           );
         })}
@@ -129,9 +129,9 @@ export default function SlotPicker({ doctorId, value, onChange, ownSlot = null }
 
       {selectedDate && (
         <>
-          <div className={styles.hint}>Alege ora</div>
+          <div className={styles.hint}>Choose a time</div>
           {data.closedDays[selectedDate] ? (
-            <p className={styles.closed}>Închis: {data.closedDays[selectedDate]}</p>
+            <p className={styles.closed}>Closed: {data.closedDays[selectedDate]}</p>
           ) : (
             <div className={styles.hours}>
               {SLOT_TIMES.map((t) => {
@@ -144,7 +144,7 @@ export default function SlotPicker({ doctorId, value, onChange, ownSlot = null }
                     className={`${styles.hour} ${value?.time === t ? styles.hourSelected : ''}`}
                     disabled={past || booked}
                     onClick={() => onChange({ date: selectedDate, time: t })}
-                    title={booked ? 'Ocupat' : past ? 'A trecut' : 'Liber'}
+                    title={booked ? 'Booked' : past ? 'Past' : 'Free'}
                   >
                     {t}
                   </button>

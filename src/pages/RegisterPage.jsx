@@ -40,20 +40,20 @@ export default function RegisterPage() {
           <span className={styles.brand}>DentalCare Pro</span>
         </Link>
 
-        <h1 className={styles.title}>Creează cont</h1>
-        <p className={styles.subtitle}>Îți poți face programări și vedea fișa dentară online.</p>
+        <h1 className={styles.title}>Create account</h1>
+        <p className={styles.subtitle}>Book appointments and view your dental file online.</p>
 
         {serverError && <div className={styles.error} role="alert">{serverError}</div>}
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <PatientForm form={form} setForm={setForm} errors={errors} mode="register" />
           <button type="submit" className={`${styles.submit} ${styles.submitLarge}`} disabled={loading}>
-            {loading ? 'Se creează contul…' : 'Creează cont'}
+            {loading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
         <p className={styles.footer}>
-          Ai deja cont? <Link to="/login" className={styles.link}>Autentifică-te</Link>
+          Already have an account? <Link to="/login" className={styles.link}>Log in</Link>
         </p>
       </div>
     </div>

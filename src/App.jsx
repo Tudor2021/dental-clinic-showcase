@@ -63,7 +63,7 @@ function AppContent() {
             <Route path="/patients" element={<StaffRoute><PatientsPage /></StaffRoute>} />
             <Route path="/today" element={<StaffRoute><TodayPage /></StaffRoute>} />
             <Route path="/admin/users" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
-            <Route path="/confidentialitate" element={<PrivacyPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
             <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />

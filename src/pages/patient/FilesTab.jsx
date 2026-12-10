@@ -6,10 +6,10 @@ import useConfirm from '../../components/useConfirm';
 import styles from './PatientFile.module.css';
 
 const KINDS = [
-  ['PHOTO_BEFORE', 'Poze înainte'],
-  ['PHOTO_AFTER', 'Poze după'],
-  ['XRAY', 'Radiografii'],
-  ['OTHER', 'Alte documente'],
+  ['PHOTO_BEFORE', 'Before photos'],
+  ['PHOTO_AFTER', 'After photos'],
+  ['XRAY', 'X-rays'],
+  ['OTHER', 'Other documents'],
 ];
 const KIND_LABEL = Object.fromEntries(KINDS);
 
@@ -32,7 +32,7 @@ export default function FilesTab({ patient, canEdit }) {
         const data = await res.json();
         if (!cancelled) { setFiles(data.files); setUploadsEnabled(data.uploadsEnabled); }
       } catch {
-        if (!cancelled) setError('Nu am putut încărca fișierele.');
+        if (!cancelled) setError('Could not load the files.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -47,7 +47,7 @@ export default function FilesTab({ patient, canEdit }) {
   }, [files]);
 
   const remove = async (file) => {
-    if (!(await confirm({ title: 'Ascunzi fișierul?', message: 'Nu va mai apărea în fișa pacientului. Rămâne păstrat în arhivă.', confirmLabel: 'Da, ascunde', danger: true }))) return;
+    if (!(await confirm({ title: 'Hide this file?', message: 'It will no longer appear in the patient file, but stays in the archive.', confirmLabel: 'Yes, hide it', danger: true }))) return;
     const res = await fetchWithAuth(`/api/files/${file.id}`, { method: 'DELETE' });
     if (res.ok) setFiles((fs) => fs.filter((f) => f.id !== file.id));
   };
@@ -58,7 +58,7 @@ export default function FilesTab({ patient, canEdit }) {
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
-        <h3>Poze, radiografii și CT</h3>
+        <h3>Photos, X-rays and CT scans</h3>
       </div>
 
       {canEdit && (
@@ -69,14 +69,14 @@ export default function FilesTab({ patient, canEdit }) {
         />
       )}
 
-      {loading ? <p className={styles.muted}>Se încarcă…</p> : error ? <p className={styles.error}>{error}</p> : (
+      {loading ? <p className={styles.muted}>Loading…</p> : error ? <p className={styles.error}>{error}</p> : (
         <>
           {before && after && (
             <>
-              <h4 className={styles.subheading}>Înainte / după</h4>
+              <h4 className={styles.subheading}>Before / after</h4>
               <div className={styles.compare}>
-                <figure><img src={before.url} alt="Înainte de tratament" onClick={() => setLightbox(before)} /><figcaption>Înainte</figcaption></figure>
-                <figure><img src={after.url} alt="După tratament" onClick={() => setLightbox(after)} /><figcaption>După</figcaption></figure>
+                <figure><img src={before.url} alt="Before treatment" onClick={() => setLightbox(before)} /><figcaption>Before</figcaption></figure>
+                <figure><img src={after.url} alt="After treatment" onClick={() => setLightbox(after)} /><figcaption>After</figcaption></figure>
               </div>
             </>
           )}
@@ -89,7 +89,7 @@ export default function FilesTab({ patient, canEdit }) {
                   <div key={f.id} className={styles.fileCard}>
                     {f.format === 'pdf' ? (
                       <a href={f.url} target="_blank" rel="noreferrer">
-                        <img src={f.thumbnailUrl} alt={f.caption || 'Document PDF'} />
+                        <img src={f.thumbnailUrl} alt={f.caption || 'PDF document'} />
                       </a>
                     ) : (
                       <img src={f.thumbnailUrl || f.url} alt={f.caption || label} onClick={() => setLightbox(f)} loading="lazy" />
@@ -97,11 +97,11 @@ export default function FilesTab({ patient, canEdit }) {
                     <div className={styles.fileMeta}>
                       <span>
                         {f.format === 'pdf' && <FileText size={12} />} {f.caption || KIND_LABEL[f.kind]}
-                        {f.toothNumber ? ` · dinte ${f.toothNumber}` : ''}
-                        <br /><span className={styles.muted}>{f.takenAt ? new Date(f.takenAt).toLocaleDateString('ro-RO', { timeZone: 'UTC' }) : ''}</span>
+                        {f.toothNumber ? ` · tooth ${f.toothNumber}` : ''}
+                        <br /><span className={styles.muted}>{f.takenAt ? new Date(f.takenAt).toLocaleDateString('en-GB', { timeZone: 'UTC', dateStyle: 'medium' }) : ''}</span>
                       </span>
                       {canEdit && (
-                        <button type="button" className={styles.iconBtn} onClick={() => remove(f)} aria-label="Ascunde fișierul"><Trash2 size={16} /></button>
+                        <button type="button" className={styles.iconBtn} onClick={() => remove(f)} aria-label="Hide file"><Trash2 size={16} /></button>
                       )}
                     </div>
                   </div>
@@ -112,25 +112,25 @@ export default function FilesTab({ patient, canEdit }) {
 
           {byKind.CT_LINK?.length ? (
             <div>
-              <h4 className={styles.subheading}>Linkuri CT</h4>
+              <h4 className={styles.subheading}>CT links</h4>
               <ul className={styles.linkList}>
                 {byKind.CT_LINK.map((f) => (
                   <li key={f.id}>
                     <a href={f.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={14} /> {f.caption || f.url}</a>
-                    {canEdit && <button type="button" className={styles.iconBtn} onClick={() => remove(f)} aria-label="Ascunde linkul"><Trash2 size={16} /></button>}
+                    {canEdit && <button type="button" className={styles.iconBtn} onClick={() => remove(f)} aria-label="Hide link"><Trash2 size={16} /></button>}
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
 
-          {files.length === 0 && <p className={styles.muted}>Nu există poze, radiografii sau linkuri CT.</p>}
+          {files.length === 0 && <p className={styles.muted}>No photos, X-rays or CT links.</p>}
         </>
       )}
 
       {confirmDialog}
       {lightbox && (
-        <div className={styles.lightbox} onClick={() => setLightbox(null)} role="dialog" aria-label="Imagine mărită">
+        <div className={styles.lightbox} onClick={() => setLightbox(null)} role="dialog" aria-label="Enlarged image">
           <img src={lightbox.url} alt={lightbox.caption || ''} />
         </div>
       )}
@@ -151,7 +151,7 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
 
   const meta = () => {
     const n = toothNumber ? Number(toothNumber) : null;
-    if (n && !isValidFdi(n)) throw new Error('Număr de dinte invalid (ex. 36, 75).');
+    if (n && !isValidFdi(n)) throw new Error('Invalid tooth number (e.g. 36, 75).');
     return { caption, takenAt, ...(n ? { toothNumber: String(n) } : {}) };
   };
 
@@ -165,7 +165,7 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
       for (const [k, v] of Object.entries(meta())) if (v) fd.append(k, v);
       const res = await fetchWithAuth(`/api/patients/${patientId}/files`, { method: 'POST', body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Încărcarea a eșuat.');
+      if (!res.ok) throw new Error(data.error || 'Upload failed.');
       onAdded(data);
       setCaption('');
     } catch (err) {
@@ -186,7 +186,7 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
         body: JSON.stringify({ url: ctUrl.trim(), ...meta() }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Eroare la salvare.');
+      if (!res.ok) throw new Error(data.error || 'Could not save.');
       onAdded(data);
       setCtUrl('');
       setCaption('');
@@ -201,21 +201,21 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
     <div className="noPrint" style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1rem' }}>
       <div className={styles.formGrid}>
         <label>
-          Tip
+          Type
           <select className="form-control" value={kind} onChange={(e) => setKind(e.target.value)}>
             {KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </label>
         <label>
-          Descriere (opțional)
+          Description (optional)
           <input className="form-control" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={255} />
         </label>
         <label>
-          Dinte (opțional)
-          <input className="form-control" inputMode="numeric" value={toothNumber} onChange={(e) => setToothNumber(e.target.value)} placeholder="ex. 36" />
+          Tooth (optional)
+          <input className="form-control" inputMode="numeric" value={toothNumber} onChange={(e) => setToothNumber(e.target.value)} placeholder="e.g. 36" />
         </label>
         <label>
-          Data
+          Date
           <input className="form-control" type="date" value={takenAt} onChange={(e) => setTakenAt(e.target.value)} />
         </label>
       </div>
@@ -227,9 +227,9 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
           onDragLeave={() => setDragging(false)}
           onDrop={(e) => { e.preventDefault(); setDragging(false); uploadFile(e.dataTransfer.files?.[0]); }}
         >
-          <p style={{ margin: '0 0 0.6rem' }}>Trage aici o poză sau un PDF (max. 15 MB)</p>
+          <p style={{ margin: '0 0 0.6rem' }}>Drop a photo or a PDF here (max. 15 MB)</p>
           <button type="button" className="btn btn-primary" onClick={() => inputRef.current?.click()} disabled={busy}>
-            <Upload size={16} /> {busy ? 'Se încarcă…' : 'Alege fișier / fă o poză'}
+            <Upload size={16} /> {busy ? 'Loading…' : 'Choose a file / take a photo'}
           </button>
           <input
             ref={inputRef}
@@ -241,7 +241,7 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
         </div>
       ) : (
         <p className={styles.muted} style={{ margin: 0 }}>
-          Încărcarea de poze nu este încă configurată pe server (Cloudinary). Linkurile CT funcționează.
+          Photo upload is not configured on this server yet (Cloudinary). CT links work.
         </p>
       )}
 
@@ -250,12 +250,12 @@ function UploadForm({ patientId, uploadsEnabled, onAdded }) {
           className="form-control"
           style={{ flex: '1 1 260px', width: 'auto' }}
           type="url"
-          placeholder="Link CT (https://…)"
+          placeholder="CT link (https://…)"
           value={ctUrl}
           onChange={(e) => setCtUrl(e.target.value)}
         />
         <button type="submit" className="btn btn-outline" disabled={busy || !ctUrl.trim()}>
-          <Link2 size={16} /> Adaugă link CT
+          <Link2 size={16} /> Add CT link
         </button>
       </form>
 

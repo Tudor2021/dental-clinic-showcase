@@ -15,18 +15,18 @@ export const PASSWORD_MAX_LENGTH = 72; // bcrypt limit
 
 export const validatePassword = (password) => {
   const p = String(password ?? '');
-  if (p.length < PASSWORD_MIN_LENGTH) throw new PatientInputError(`Parola trebuie să aibă minim ${PASSWORD_MIN_LENGTH} caractere.`);
-  if (p.length > PASSWORD_MAX_LENGTH) throw new PatientInputError('Parola este prea lungă.');
+  if (p.length < PASSWORD_MIN_LENGTH) throw new PatientInputError(`The password must be at least ${PASSWORD_MIN_LENGTH} characters long.`);
+  if (p.length > PASSWORD_MAX_LENGTH) throw new PatientInputError('The password is too long.');
   return p;
 };
 
 const str = (v, max, label, { required = false } = {}) => {
   const s = String(v ?? '').trim();
   if (!s) {
-    if (required) throw new PatientInputError(`${label} este obligatoriu.`);
+    if (required) throw new PatientInputError(`${label} is required.`);
     return null;
   }
-  if (s.length > max) throw new PatientInputError(`${label} poate avea maxim ${max} caractere.`);
+  if (s.length > max) throw new PatientInputError(`${label} can be at most ${max} characters long.`);
   return s;
 };
 
@@ -40,38 +40,38 @@ export const parsePatientInput = (body = {}, { requireAccount = false, requireCo
   const out = {};
   const has = (k) => !partial || Object.prototype.hasOwnProperty.call(body, k);
 
-  if (has('firstName')) out.firstName = str(body.firstName, 100, 'Prenumele', { required: true });
-  if (has('lastName')) out.lastName = str(body.lastName, 100, 'Numele', { required: true });
+  if (has('firstName')) out.firstName = str(body.firstName, 100, 'First name', { required: true });
+  if (has('lastName')) out.lastName = str(body.lastName, 100, 'Last name', { required: true });
 
   if (has('phone')) {
     const phone = normalizePhone(body.phone);
-    if (!phone) throw new PatientInputError('Număr de telefon invalid (ex. 0721 123 456).');
+    if (!phone) throw new PatientInputError('Invalid phone number (e.g. 0721 123 456).');
     out.phone = phone;
   }
 
   if (has('email')) {
-    const email = str(body.email, 255, 'Emailul');
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new PatientInputError('Email invalid.');
+    const email = str(body.email, 255, 'Email');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new PatientInputError('Invalid email address.');
     out.email = email ? email.toLowerCase() : null;
   }
 
   if (has('county')) {
-    const county = str(body.county, 60, 'Județul');
-    if (county && !COUNTIES.includes(county)) throw new PatientInputError('Județ invalid.');
+    const county = str(body.county, 60, 'County');
+    if (county && !COUNTIES.includes(county)) throw new PatientInputError('Invalid county.');
     out.county = county;
   }
-  if (has('city')) out.city = str(body.city, 100, 'Localitatea');
-  if (has('address')) out.address = str(body.address, 255, 'Adresa');
+  if (has('city')) out.city = str(body.city, 100, 'City');
+  if (has('address')) out.address = str(body.address, 255, 'Address');
 
   if (has('smsConsent')) out.smsConsent = body.smsConsent === true || body.smsConsent === 'true';
 
   if (requireConsent && body.gdprConsent !== true && body.gdprConsent !== 'true') {
-    throw new PatientInputError('Este necesar acordul pentru prelucrarea datelor personale.');
+    throw new PatientInputError('Consent to personal data processing is required.');
   }
   if (body.gdprConsent === true || body.gdprConsent === 'true') out.gdprConsentAt = new Date();
 
   const hasPassword = body.password !== undefined && body.password !== null && String(body.password) !== '';
-  if (requireAccount && !hasPassword) throw new PatientInputError('Parola este obligatorie.');
+  if (requireAccount && !hasPassword) throw new PatientInputError('Password is required.');
   const password = hasPassword ? validatePassword(body.password) : null;
 
   return { patient: out, password };
@@ -80,9 +80,9 @@ export const parsePatientInput = (body = {}, { requireAccount = false, requireCo
 const uniqueError = (err) => {
   if (err?.code !== 'P2002') return null;
   const target = String(err.meta?.target ?? err.meta?.driverAdapterError?.cause?.constraint?.fields ?? err.message);
-  if (target.includes('phone')) return new PatientInputError('Există deja un cont cu acest număr de telefon.');
-  if (target.includes('email')) return new PatientInputError('Există deja un cont cu acest email.');
-  return new PatientInputError('Datele introduse există deja în sistem.');
+  if (target.includes('phone')) return new PatientInputError('An account with this phone number already exists.');
+  if (target.includes('email')) return new PatientInputError('An account with this email already exists.');
+  return new PatientInputError('These details already exist in the system.');
 };
 
 /**
@@ -95,7 +95,7 @@ export const createPatient = async ({ patient, password }) => {
       let user = null;
       if (password) {
         const existing = await tx.user.findUnique({ where: { phone: patient.phone } });
-        if (existing) throw new PatientInputError('Există deja un cont cu acest număr de telefon.');
+        if (existing) throw new PatientInputError('An account with this phone number already exists.');
         const role = await tx.role.findUnique({ where: { name: 'patient' } });
         user = await tx.user.create({
           data: {
@@ -166,7 +166,7 @@ export const setPatientPassword = async (patientId, rawPassword) => {
         return { created: false };
       }
       const existing = await tx.user.findUnique({ where: { phone: patient.phone } });
-      if (existing) throw new PatientInputError('Numărul de telefon al pacientului este deja folosit de alt cont.');
+      if (existing) throw new PatientInputError("The patient's phone number is already used by another account.");
       const role = await tx.role.findUnique({ where: { name: 'patient' } });
       const user = await tx.user.create({
         data: {

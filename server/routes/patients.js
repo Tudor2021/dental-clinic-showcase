@@ -79,7 +79,7 @@ router.get('/:id', requirePatientAccess('id'), async (req, res) => {
       where: { id: req.patientId, isDeleted: false },
       include: { medicalHistory: true },
     });
-    if (!patient) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!patient) return res.status(404).json({ error: 'Patient not found.' });
     const { userId, ...rest } = patient;
     // Unverified self-registered patients see their personal data only.
     const hideMedical = req.user.role === 'patient' && !patient.verifiedAt;
@@ -110,14 +110,14 @@ router.post('/', requireRole(STAFF_ROLES), async (req, res) => {
 // PUT /api/patients/:id — staff updates personal data (partial)
 router.put('/:id', requireRole(STAFF_ROLES), async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const existing = await prisma.patient.findFirst({ where: { id, isDeleted: false } });
-    if (!existing) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!existing) return res.status(404).json({ error: 'Patient not found.' });
 
     const { password: _ignored, ...body } = req.body ?? {};
     if (IS_DEMO_MODE && existing.userId && body.phone !== undefined) {
-      return res.status(403).json({ error: 'În demo nu se poate schimba telefonul unui cont de test.' });
+      return res.status(403).json({ error: "The phone number of a test account can't be changed in the demo." });
     }
     const input = parsePatientInput(body, { partial: true });
     const updated = await updatePatient(id, input);
@@ -134,10 +134,10 @@ router.put('/:id', requireRole(STAFF_ROLES), async (req, res) => {
 // PUT /api/patients/:id/password — staff sets a new password (creates the account if missing)
 router.put('/:id/password', requireRole(STAFF_ROLES), blockInDemo, async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const result = await setPatientPassword(id, req.body?.password);
-    if (!result) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!result) return res.status(404).json({ error: 'Patient not found.' });
     await logAudit(req, { action: result.created ? 'CREATE_ACCOUNT' : 'SET_PASSWORD', entity: 'User', patientId: id });
     res.json({ ok: true, created: result.created });
   } catch (error) {
@@ -150,10 +150,10 @@ router.put('/:id/password', requireRole(STAFF_ROLES), blockInDemo, async (req, r
 // PUT /api/patients/:id/verify — staff confirm the identity (ID card checked)
 router.put('/:id/verify', requireRole(STAFF_ROLES), async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const existing = await prisma.patient.findFirst({ where: { id, isDeleted: false } });
-    if (!existing) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!existing) return res.status(404).json({ error: 'Patient not found.' });
     const updated = await prisma.patient.update({ where: { id }, data: { verifiedAt: existing.verifiedAt ?? new Date() } });
     await logAudit(req, { action: 'VERIFY_IDENTITY', entity: 'Patient', entityId: id, patientId: id });
     res.json({ ok: true, verifiedAt: updated.verifiedAt });
@@ -166,10 +166,10 @@ router.put('/:id/verify', requireRole(STAFF_ROLES), async (req, res) => {
 // DELETE /api/patients/:id — soft delete (admin only); also disables the login
 router.delete('/:id', requireRole(['admin']), blockInDemo, async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const existing = await prisma.patient.findFirst({ where: { id, isDeleted: false } });
-    if (!existing) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!existing) return res.status(404).json({ error: 'Patient not found.' });
 
     const now = new Date();
     await prisma.$transaction([
@@ -187,7 +187,7 @@ router.delete('/:id', requireRole(['admin']), blockInDemo, async (req, res) => {
   }
 });
 
-// ─── Medical history (anamneză) ───────────────────────────────────
+// ─── Medical history ──────────────────────────────────────────────
 const HISTORY_FLAGS = ['diabetes', 'hypertension', 'heartDisease', 'anticoagulants', 'pregnancy', 'hepatitis', 'hiv', 'epilepsy', 'asthma'];
 const HISTORY_TEXT = { allergies: 2000, currentMedication: 2000, otherConditions: 2000, notes: 5000 };
 
@@ -204,7 +204,7 @@ router.get('/:id/medical-history', requirePatientAccess('id'), requireVerifiedPa
 router.put('/:id/medical-history', requireRole(CLINICAL_ROLES), requirePatientAccess('id'), async (req, res) => {
   try {
     const patient = await prisma.patient.findFirst({ where: { id: req.patientId, isDeleted: false } });
-    if (!patient) return res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+    if (!patient) return res.status(404).json({ error: 'Patient not found.' });
 
     const body = req.body ?? {};
     const data = { updatedById: req.user.userId };
@@ -212,7 +212,7 @@ router.put('/:id/medical-history', requireRole(CLINICAL_ROLES), requirePatientAc
     for (const [field, max] of Object.entries(HISTORY_TEXT)) {
       if (!(field in body)) continue;
       const v = body[field] == null ? '' : String(body[field]).trim();
-      if (v.length > max) return res.status(400).json({ error: `Câmpul ${field} este prea lung.` });
+      if (v.length > max) return res.status(400).json({ error: `The ${field} field is too long.` });
       data[field] = v || null;
     }
 

@@ -28,10 +28,10 @@ describe('FDI', () => {
     for (const n of [0, 9, 10, 19, 49, 56, 86, 91, 11.5]) expect(isValidFdi(n)).toBe(false);
   });
 
-  it('names teeth in Romanian', () => {
-    expect(toothName(11)).toMatch(/^Incisiv central — maxilar dreapta/);
-    expect(toothName(38)).toMatch(/Molar 3/);
-    expect(toothName(75)).toMatch(/Molar 2 temporar — mandibulă stânga/);
+  it('names teeth by position and quadrant', () => {
+    expect(toothName(11)).toMatch(/^Central incisor — upper right/);
+    expect(toothName(38)).toMatch(/Third molar/);
+    expect(toothName(75)).toMatch(/Primary second molar — lower left/);
   });
 });
 
@@ -63,11 +63,11 @@ describe('holidays', () => {
     expect(orthodoxEaster(2027).toISOString().slice(0, 10)).toBe('2027-05-02');
   });
 
-  it('lists the legal holidays including Rusalii', () => {
+  it('lists the legal holidays including Pentecost', () => {
     const h = romanianHolidays(2026);
     expect(h).toHaveLength(17);
-    expect(holidayName('2026-06-01')).toBe('Ziua Copilului');
-    expect(holidayName('2026-05-31')).toBe('Rusaliile');
+    expect(holidayName('2026-06-01')).toBe("Children's Day");
+    expect(holidayName('2026-05-31')).toBe('Pentecost');
     expect(holidayName('2026-06-02')).toBeNull();
     expect(Object.keys(holidaysInRange('2026-12-20', '2027-01-03'))).toEqual(['2026-12-25', '2026-12-26', '2027-01-01', '2027-01-02']);
   });

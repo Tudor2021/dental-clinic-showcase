@@ -46,14 +46,14 @@ router.post('/users', async (req, res) => {
   const { firstName, lastName, email, password, role, specialization } = req.body ?? {};
   const phone = normalizePhone(req.body?.phone);
 
-  if (!firstName?.trim() || !lastName?.trim() || !role) return res.status(400).json({ error: 'Numele, prenumele și rolul sunt obligatorii.' });
-  if (!phone) return res.status(400).json({ error: 'Număr de telefon invalid.' });
-  if (!STAFF_ACCOUNT_ROLES.includes(role)) return res.status(400).json({ error: 'Rol invalid. Pacienții se adaugă din pagina Pacienți.' });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Adresă de email invalidă.' });
+  if (!firstName?.trim() || !lastName?.trim() || !role) return res.status(400).json({ error: 'First name, last name and role are required.' });
+  if (!phone) return res.status(400).json({ error: 'Invalid phone number.' });
+  if (!STAFF_ACCOUNT_ROLES.includes(role)) return res.status(400).json({ error: 'Invalid role. Patients are added from the Patients page.' });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Invalid email address.' });
 
   // Staff accounts open every patient file: no short PIN-style passwords here.
   if (String(password ?? '').length < STAFF_PASSWORD_MIN_LENGTH) {
-    return res.status(400).json({ error: `Parola personalului trebuie să aibă minim ${STAFF_PASSWORD_MIN_LENGTH} caractere.` });
+    return res.status(400).json({ error: `Staff passwords must be at least ${STAFF_PASSWORD_MIN_LENGTH} characters long.` });
   }
   let validPassword;
   try {
@@ -66,7 +66,7 @@ router.post('/users', async (req, res) => {
   try {
     const user = await prisma.$transaction(async (tx) => {
       const existing = await tx.user.findUnique({ where: { phone } });
-      if (existing && !existing.isDeleted) throw new PatientInputError('Numărul de telefon este deja folosit.');
+      if (existing && !existing.isDeleted) throw new PatientInputError('This phone number is already in use.');
       if (existing) {
         // Free the identifiers of a previously deleted account
         await tx.user.update({ where: { id: existing.id }, data: { phone: `del${existing.id}`, email: null } });
@@ -89,7 +89,7 @@ router.post('/users', async (req, res) => {
             lastName: created.lastName,
             email: created.email,
             phone,
-            specialization: specialization?.trim() || 'Stomatologie generală',
+            specialization: specialization?.trim() || 'General dentistry',
             userId: created.id,
           },
         });
@@ -100,7 +100,7 @@ router.post('/users', async (req, res) => {
     res.status(201).json({ id: user.id, firstName: user.firstName, lastName: user.lastName, phone: user.phone, email: user.email, role });
   } catch (error) {
     if (error instanceof PatientInputError) return res.status(400).json({ error: error.message });
-    if (error?.code === 'P2002') return res.status(400).json({ error: 'Emailul sau telefonul este deja folosit.' });
+    if (error?.code === 'P2002') return res.status(400).json({ error: 'This email or phone number is already in use.' });
     console.error('POST /api/admin/users error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -109,12 +109,12 @@ router.post('/users', async (req, res) => {
 // ─── DELETE /api/admin/users/:id ──────────────────────────────────
 router.delete('/users/:id', blockInDemo, async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
-  if (id === req.user.userId) return res.status(400).json({ error: 'Nu îți poți șterge propriul cont.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
+  if (id === req.user.userId) return res.status(400).json({ error: "You can't delete your own account." });
 
   try {
     const user = await prisma.user.findUnique({ where: { id }, include: { doctor: true } });
-    if (!user) return res.status(404).json({ error: 'Utilizatorul nu există.' });
+    if (!user) return res.status(404).json({ error: 'User not found.' });
 
     // Disabling takes effect on the next request (verifyToken checks the DB).
     await prisma.$transaction([

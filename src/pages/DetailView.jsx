@@ -15,11 +15,11 @@ import AppointmentsTab from './patient/AppointmentsTab';
 import styles from './patient/PatientFile.module.css';
 
 const TABS = [
-  ['personal', 'Date personale'],
-  ['medical', 'Istoric medical'],
-  ['teeth', 'Odontogramă'],
-  ['files', 'Poze & radiografii'],
-  ['appointments', 'Programări'],
+  ['personal', 'Personal details'],
+  ['medical', 'Medical history'],
+  ['teeth', 'Dental chart'],
+  ['files', 'Photos & X-rays'],
+  ['appointments', 'Appointments'],
 ];
 
 export default function DetailView() {
@@ -57,8 +57,8 @@ export default function DetailView() {
     setError('');
     try {
       const res = await fetchWithAuth(`/api/patients/${id}`);
-      if (res.status === 404) throw new Error('Pacientul nu a fost găsit.');
-      if (!res.ok) throw new Error('Nu am putut încărca fișa pacientului.');
+      if (res.status === 404) throw new Error('Patient not found.');
+      if (!res.ok) throw new Error('Could not load the patient file.');
       const data = await res.json();
       setPatient(data);
     } catch (e) {
@@ -72,13 +72,13 @@ export default function DetailView() {
 
   const backTo = isPatient ? '/appointments' : '/patients';
 
-  if (loading) return <div className={styles.container}><p className={styles.muted}>Se încarcă fișa pacientului…</p></div>;
+  if (loading) return <div className={styles.container}><p className={styles.muted}>Loading patient file…</p></div>;
 
   if (error || !patient) {
     return (
       <div className={styles.container}>
-        <Link to={backTo} className={styles.backBtn}><ArrowLeft size={16} /> Înapoi</Link>
-        <h2>{error || 'Pacientul nu a fost găsit.'}</h2>
+        <Link to={backTo} className={styles.backBtn}><ArrowLeft size={16} /> Back</Link>
+        <h2>{error || 'Patient not found.'}</h2>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function DetailView() {
   return (
     <div className={styles.container}>
       <Link to={backTo} className={styles.backBtn}>
-        <ArrowLeft size={16} /> {isPatient ? 'Înapoi la programări' : 'Înapoi la pacienți'}
+        <ArrowLeft size={16} /> {isPatient ? 'Back to appointments' : 'Back to patients'}
       </Link>
 
       <div className={styles.header}>
@@ -107,7 +107,7 @@ export default function DetailView() {
           </div>
         </div>
         <button type="button" className="btn btn-outline noPrint" onClick={() => setPrinting(true)} disabled={printing}>
-          <Printer size={16} /> {printing ? 'Se pregătește…' : 'Tipărește fișa'}
+          <Printer size={16} /> {printing ? 'Preparing…' : 'Print file'}
         </button>
       </div>
 
@@ -115,13 +115,12 @@ export default function DetailView() {
 
       {locked && (
         <div className={styles.infoBanner} role="status">
-          Fișa medicală (odontograma, istoricul, radiografiile) devine vizibilă după ce clinica îți confirmă
-          identitatea la prima vizită. Până atunci îți poți face și vedea programările.
+          Your medical file (dental chart, history, X-rays) becomes visible once the clinic confirms your identity at your first visit. Until then you can book and view your appointments.
         </div>
       )}
 
       <p className={styles.printOnly}>
-        {CLINIC.name} · Fișa pacientului · tipărită la {new Date().toLocaleString('ro-RO')}
+        {CLINIC.name} · Patient file · printed on {new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
       </p>
 
       <div className={`${styles.tabs} noPrint`} role="tablist">

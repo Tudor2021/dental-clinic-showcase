@@ -17,7 +17,7 @@ export default function Modal({ isOpen, onClose, title, children, wide = false }
       <div className={`${styles.modal} ${wide ? styles.wide : ''}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className={styles.header}>
           <h3>{title}</h3>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Închide">
+          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close">
             <X size={20} />
           </button>
         </div>

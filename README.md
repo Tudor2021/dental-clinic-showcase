@@ -8,7 +8,7 @@
 
 Full-stack web app for a small dental practice: **online booking, patient files with an FDI dental chart, medical-risk alerts and SMS reminders**, used by three kinds of people — doctors, reception and patients (many of them elderly, on phones).
 
-Built for a real family-run dental practice in Romania; this repository is the public showcase version (fictional data, no clinic branding). The UI is in Romanian.
+Built for a real family-run dental practice in Romania; this repository is the public showcase version (fictional data, no clinic branding). The UI here is in English (the clinic's own version is in Romanian); phone numbers, counties, public holidays and the time zone stay Romanian.
 
 **▶ Live demo: [dentalcare-pro-demo.vercel.app](https://dentalcare-pro-demo.vercel.app)** — one-click test accounts on the login page, data resets every night. The API runs on a free instance, so the first request after a quiet period can take up to a minute.
 

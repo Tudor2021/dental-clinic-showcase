@@ -12,7 +12,7 @@ export default function MedicalAlerts({ alerts = [], variant = 'inline' }) {
 
   if (variant === 'icon') {
     return (
-      <span className={`${styles.icon} ${danger ? styles.dangerIcon : styles.warningIcon}`} title={summary} aria-label={`Atenție: ${summary}`}>
+      <span className={`${styles.icon} ${danger ? styles.dangerIcon : styles.warningIcon}`} title={summary} aria-label={`Warning: ${summary}`}>
         <AlertTriangle size={14} />
       </span>
     );

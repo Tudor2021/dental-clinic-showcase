@@ -26,13 +26,13 @@ router.get('/', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const doctor = await prisma.doctor.findFirst({
       where: { id, isDeleted: false },
       ...(isStaff(req.user) ? {} : { select: publicSelect }),
     });
-    if (!doctor) return res.status(404).json({ error: 'Medicul nu a fost găsit.' });
+    if (!doctor) return res.status(404).json({ error: 'Doctor not found.' });
     res.json(doctor);
   } catch (error) {
     console.error('GET /api/doctors/:id error:', error);
@@ -43,10 +43,10 @@ router.get('/:id', async (req, res) => {
 // PUT /api/doctors/:id — admin edits profile fields (accounts are created in /api/admin/users)
 router.put('/:id', requireRole(['admin']), async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: 'ID invalid.' });
+  if (!id) return res.status(400).json({ error: 'Invalid ID.' });
   try {
     const existing = await prisma.doctor.findFirst({ where: { id, isDeleted: false } });
-    if (!existing) return res.status(404).json({ error: 'Medicul nu a fost găsit.' });
+    if (!existing) return res.status(404).json({ error: 'Doctor not found.' });
 
     const { firstName, lastName, specialization, phone, email } = req.body ?? {};
     const data = {};
@@ -56,10 +56,10 @@ router.put('/:id', requireRole(['admin']), async (req, res) => {
     if (email !== undefined) data.email = email ? String(email).trim().toLowerCase().slice(0, 255) : null;
     if (phone !== undefined) {
       const p = normalizePhone(phone);
-      if (!p) return res.status(400).json({ error: 'Număr de telefon invalid.' });
+      if (!p) return res.status(400).json({ error: 'Invalid phone number.' });
       data.phone = p;
     }
-    if (data.firstName === '' || data.lastName === '') return res.status(400).json({ error: 'Numele este obligatoriu.' });
+    if (data.firstName === '' || data.lastName === '') return res.status(400).json({ error: 'Name is required.' });
 
     const updated = await prisma.doctor.update({ where: { id }, data });
     res.json(updated);

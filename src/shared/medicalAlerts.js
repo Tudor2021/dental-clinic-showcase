@@ -5,13 +5,13 @@
 
 const FLAGS = [
   ['anticoagulants', 'Anticoagulant', 'danger'],
-  ['heartDisease', 'Boli cardiace', 'warning'],
-  ['hypertension', 'Hipertensiune', 'warning'],
-  ['diabetes', 'Diabet', 'warning'],
-  ['pregnancy', 'Sarcină', 'warning'],
-  ['epilepsy', 'Epilepsie', 'warning'],
-  ['asthma', 'Astm', 'warning'],
-  ['hepatitis', 'Hepatită', 'warning'],
+  ['heartDisease', 'Heart disease', 'warning'],
+  ['hypertension', 'Hypertension', 'warning'],
+  ['diabetes', 'Diabetes', 'warning'],
+  ['pregnancy', 'Pregnancy', 'warning'],
+  ['epilepsy', 'Epilepsy', 'warning'],
+  ['asthma', 'Asthma', 'warning'],
+  ['hepatitis', 'Hepatitis', 'warning'],
   ['hiv', 'HIV', 'warning'],
 ];
 
@@ -19,7 +19,7 @@ export const medicalAlerts = (history) => {
   if (!history) return [];
   const alerts = [];
   const allergies = history.allergies?.trim();
-  if (allergies) alerts.push({ key: 'allergies', label: `Alergii: ${allergies}`, level: 'danger' });
+  if (allergies) alerts.push({ key: 'allergies', label: `Allergies: ${allergies}`, level: 'danger' });
   for (const [key, label, level] of FLAGS) if (history[key]) alerts.push({ key, label, level });
   return alerts;
 };

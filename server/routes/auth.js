@@ -28,7 +28,7 @@ const credentialLimiter = rateLimit({
   skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Prea multe încercări. Încearcă din nou mai târziu.' },
+  message: { error: 'Too many attempts. Try again later.' },
 });
 
 // ── Account lockout ───────────────────────────────────────────────
@@ -45,7 +45,7 @@ const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 
 const lockedMessage = (until) => {
   const minutes = Math.max(1, Math.ceil((until - Date.now()) / 60000));
-  return `Prea multe încercări greșite. Încearcă din nou în ${minutes} minut${minutes === 1 ? '' : 'e'}.`;
+  return `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`;
 };
 
 const unknownLocked = (key) => {
@@ -126,7 +126,7 @@ router.post('/register', credentialLimiter, async (req, res) => {
     if (err instanceof PatientInputError) {
       // Generic on purpose: don't confirm whether someone is a patient here.
       return res.status(409).json({
-        error: 'Nu am putut crea contul cu aceste date. Dacă ești deja pacient al clinicii, cere la recepție acces online.',
+        error: 'We could not create an account with these details. If you are already a patient, ask reception for online access.',
       });
     }
     console.error('POST /api/auth/register error:', err);
@@ -138,14 +138,14 @@ router.post('/register', credentialLimiter, async (req, res) => {
 router.post('/login', credentialLimiter, async (req, res) => {
   const identifier = String(req.body?.identifier ?? req.body?.phone ?? req.body?.email ?? '').trim();
   const password = String(req.body?.password ?? '');
-  if (!identifier || !password) return res.status(400).json({ error: 'Introdu telefonul și parola.' });
+  if (!identifier || !password) return res.status(400).json({ error: 'Enter your phone number and password.' });
 
   const phone = normalizePhone(identifier);
   const email = !phone && identifier.includes('@') ? identifier.toLowerCase() : null;
-  if (!phone && !email) return res.status(400).json({ error: 'Număr de telefon invalid.' });
+  if (!phone && !email) return res.status(400).json({ error: 'Invalid phone number.' });
 
   const user = await prisma.user.findUnique({ where: phone ? { phone } : { email }, include: withRoles });
-  const invalid = () => res.status(401).json({ error: 'Telefon sau parolă greșită.' });
+  const invalid = () => res.status(401).json({ error: 'Wrong phone number or password.' });
 
   if (!user || user.isDeleted) {
     const key = phone ?? email;
@@ -176,12 +176,12 @@ router.post('/refresh', async (req, res) => {
   const rotated = await rotateSession(req.cookies?.[REFRESH_COOKIE]);
   if (!rotated) {
     res.clearCookie(REFRESH_COOKIE, COOKIE_OPTS);
-    return res.status(401).json({ error: 'Sesiune expirată.' });
+    return res.status(401).json({ error: 'Session expired.' });
   }
   const user = await prisma.user.findUnique({ where: { id: rotated.userId }, include: withRoles });
   if (!user || user.isDeleted) {
     res.clearCookie(REFRESH_COOKIE, COOKIE_OPTS);
-    return res.status(401).json({ error: 'Sesiune expirată.' });
+    return res.status(401).json({ error: 'Session expired.' });
   }
   const payload = await buildUserPayload(user);
   res.cookie(REFRESH_COOKIE, rotated.token, COOKIE_OPTS);

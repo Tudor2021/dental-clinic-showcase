@@ -23,7 +23,7 @@ describe('Auth: phone + simple password', () => {
     await createPatient({ phone: '+40741000002', password: PIN });
     const res = await request(app).post('/api/auth/login').send({ identifier: '0741000002', password: '0000' });
     expect(res.status).toBe(401);
-    expect(res.body.error).toMatch(/Telefon sau parolă greșită/);
+    expect(res.body.error).toMatch(/Wrong phone number or password/);
   });
 
   it('locks the account after 5 failed attempts, even with the right password', async () => {

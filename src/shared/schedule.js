@@ -13,7 +13,7 @@ export const SLOT_TIMES = Array.from(
   (_, i) => `${String(FIRST_HOUR + i).padStart(2, '0')}:00`,
 );
 
-export const DAY_NAMES = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
+export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // Local calendar date → "YYYY-MM-DD" (no UTC shift)
 export const toDateKey = (d) =>

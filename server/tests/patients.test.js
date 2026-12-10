@@ -134,14 +134,14 @@ describe('Patients API', () => {
     it('doctors write it, assistants and patients only read it', async () => {
       const patient = await createPatient();
       const doctor = await createDoctor();
-      const body = { allergies: 'Penicilină', anticoagulants: true };
+      const body = { allergies: 'Penicillin', anticoagulants: true };
 
       expect((await as(await assistantToken()).put(`/api/patients/${patient.id}/medical-history`).send(body)).status).toBe(403);
       expect((await as(patientToken(patient)).put(`/api/patients/${patient.id}/medical-history`).send(body)).status).toBe(403);
 
       const res = await as(doctorToken(doctor)).put(`/api/patients/${patient.id}/medical-history`).send(body);
       expect(res.status).toBe(200);
-      expect(res.body.allergies).toBe('Penicilină');
+      expect(res.body.allergies).toBe('Penicillin');
 
       const own = await as(patientToken(patient)).get(`/api/patients/${patient.id}`);
       expect(own.body.medicalHistory.anticoagulants).toBe(true);

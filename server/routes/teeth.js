@@ -17,7 +17,7 @@ const historyInclude = {
 const parseTooth = (req, res) => {
   const toothNumber = parseId(req.params.toothNumber);
   if (!toothNumber || !isValidFdi(toothNumber)) {
-    res.status(400).json({ error: 'Număr de dinte invalid (notație FDI).' });
+    res.status(400).json({ error: 'Invalid tooth number (FDI notation).' });
     return null;
   }
   return toothNumber;
@@ -25,7 +25,7 @@ const parseTooth = (req, res) => {
 
 const ensurePatient = async (patientId, res) => {
   const patient = await prisma.patient.findFirst({ where: { id: patientId, isDeleted: false } });
-  if (!patient) res.status(404).json({ error: 'Pacientul nu a fost găsit.' });
+  if (!patient) res.status(404).json({ error: 'Patient not found.' });
   return patient;
 };
 
@@ -59,12 +59,12 @@ router.put(
       const data = {};
       if (status !== undefined) {
         const s = String(status).toUpperCase();
-        if (!isValidToothStatus(s)) return res.status(400).json({ error: 'Status invalid.' });
+        if (!isValidToothStatus(s)) return res.status(400).json({ error: 'Invalid status.' });
         data.status = s;
       }
       if (notes !== undefined) {
-        if (notes !== null && typeof notes !== 'string') return res.status(400).json({ error: 'Notițe invalide.' });
-        if (notes && notes.length > 500) return res.status(400).json({ error: 'Notițele pot avea maxim 500 de caractere.' });
+        if (notes !== null && typeof notes !== 'string') return res.status(400).json({ error: 'Invalid notes.' });
+        if (notes && notes.length > 500) return res.status(400).json({ error: 'Notes can be at most 500 characters long.' });
         data.notes = notes || null;
       }
 
@@ -96,21 +96,21 @@ router.post(
 
       const { procedure, date, notes } = req.body ?? {};
       const doctorId = parseId(req.body?.doctorId) ?? req.user.doctorId ?? null;
-      if (!procedure || !String(procedure).trim()) return res.status(400).json({ error: 'Procedura este obligatorie.' });
-      if (String(procedure).length > 200) return res.status(400).json({ error: 'Procedura poate avea maxim 200 de caractere.' });
-      if (notes && String(notes).length > 2000) return res.status(400).json({ error: 'Notițele pot avea maxim 2000 de caractere.' });
-      if (!doctorId) return res.status(400).json({ error: 'Selectează medicul.' });
+      if (!procedure || !String(procedure).trim()) return res.status(400).json({ error: 'A procedure is required.' });
+      if (String(procedure).length > 200) return res.status(400).json({ error: 'The procedure can be at most 200 characters long.' });
+      if (notes && String(notes).length > 2000) return res.status(400).json({ error: 'Notes can be at most 2000 characters long.' });
+      if (!doctorId) return res.status(400).json({ error: 'Select a doctor.' });
       const when = date ? new Date(date) : new Date();
-      if (Number.isNaN(when.getTime())) return res.status(400).json({ error: 'Dată invalidă.' });
+      if (Number.isNaN(when.getTime())) return res.status(400).json({ error: 'Invalid date.' });
 
       const doctor = await prisma.doctor.findFirst({ where: { id: doctorId, isDeleted: false } });
-      if (!doctor) return res.status(400).json({ error: 'Medicul nu există.' });
+      if (!doctor) return res.status(400).json({ error: 'Doctor not found.' });
 
       // Optional: the tooth's status after the procedure (e.g. CARIES → FILLED)
       let newStatus;
       if (req.body?.status) {
         newStatus = String(req.body.status).toUpperCase();
-        if (!isValidToothStatus(newStatus)) return res.status(400).json({ error: 'Status invalid.' });
+        if (!isValidToothStatus(newStatus)) return res.status(400).json({ error: 'Invalid status.' });
       }
       const record = await prisma.toothRecord.upsert({
         where: { patientId_toothNumber: { patientId: req.patientId, toothNumber } },

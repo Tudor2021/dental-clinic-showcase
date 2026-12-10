@@ -52,7 +52,7 @@ export function AuthProvider({ children }) {
       credentials: 'include',
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? 'Autentificare eșuată.');
+    if (!res.ok) throw new Error(data.error ?? 'Login failed.');
     persist(data);
     return data;
   }, []);
@@ -65,12 +65,12 @@ export function AuthProvider({ children }) {
       credentials: 'include',
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? 'Înregistrare eșuată.');
+    if (!res.ok) throw new Error(data.error ?? 'Sign-up failed.');
     persist(data);
     return data;
   }, []);
 
-  // Clear the local session first so a reload right after "Ieșire" can't
+  // Clear the local session first so a reload right after "Log out" can't
   // bring the user back; then revoke the refresh token on the server.
   const logout = useCallback(async () => {
     persist(null);
@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
     let timeoutId;
     const resetTimer = () => {
       clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => { logout(); alert('Ai fost deconectat din cauza inactivității.'); }, INACTIVITY_LIMIT);
+      timeoutId = setTimeout(() => { logout(); alert('You were logged out due to inactivity.'); }, INACTIVITY_LIMIT);
     };
     resetTimer();
     const events = ['mousemove', 'keydown', 'mousedown', 'touchstart'];

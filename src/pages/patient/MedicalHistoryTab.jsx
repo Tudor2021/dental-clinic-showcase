@@ -4,22 +4,22 @@ import { fetchWithAuth } from '../../utils/fetchWithAuth';
 import styles from './PatientFile.module.css';
 
 const CONDITIONS = [
-  ['diabetes', 'Diabet'],
-  ['hypertension', 'Hipertensiune'],
-  ['heartDisease', 'Boli cardiace'],
-  ['anticoagulants', 'Tratament anticoagulant'],
-  ['pregnancy', 'Sarcină'],
-  ['hepatitis', 'Hepatită'],
+  ['diabetes', 'Diabetes'],
+  ['hypertension', 'Hypertension'],
+  ['heartDisease', 'Heart disease'],
+  ['anticoagulants', 'Anticoagulant treatment'],
+  ['pregnancy', 'Pregnancy'],
+  ['hepatitis', 'Hepatitis'],
   ['hiv', 'HIV'],
-  ['epilepsy', 'Epilepsie'],
-  ['asthma', 'Astm'],
+  ['epilepsy', 'Epilepsy'],
+  ['asthma', 'Asthma'],
 ];
 
 const TEXT_FIELDS = [
-  ['allergies', 'Alergii', 'ex. penicilină, latex, anestezice…'],
-  ['currentMedication', 'Medicație curentă', 'Medicamentele pe care le ia pacientul și dozele'],
-  ['otherConditions', 'Alte afecțiuni / intervenții', ''],
-  ['notes', 'Observații', ''],
+  ['allergies', 'Allergies', 'e.g. penicillin, latex, anesthetics…'],
+  ['currentMedication', 'Current medication', 'Medicines the patient takes, with doses'],
+  ['otherConditions', 'Other conditions / surgeries', ''],
+  ['notes', 'Notes', ''],
 ];
 
 const toForm = (h) => ({
@@ -45,7 +45,7 @@ export default function MedicalHistoryTab({ patient, canEdit, onSaved }) {
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Eroare la salvare.');
+      if (!res.ok) throw new Error(data.error || 'Could not save.');
       setEditing(false);
       onSaved?.();
     } catch (err) {
@@ -61,10 +61,10 @@ export default function MedicalHistoryTab({ patient, canEdit, onSaved }) {
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
-        <h3>Istoric medical (anamneză)</h3>
+        <h3>Medical history</h3>
         {canEdit && !editing && (
           <button type="button" className="btn btn-outline noPrint" onClick={() => { setForm(toForm(history)); setEditing(true); }}>
-            <Edit2 size={16} /> {history ? 'Modifică' : 'Completează'}
+            <Edit2 size={16} /> {history ? 'Edit' : 'Fill in'}
           </button>
         )}
       </div>
@@ -72,7 +72,7 @@ export default function MedicalHistoryTab({ patient, canEdit, onSaved }) {
       {editing ? (
         <form onSubmit={save} className={styles.toothBody}>
           <div>
-            <div className={styles.label}>Afecțiuni</div>
+            <div className={styles.label}>Conditions</div>
             <div className={styles.checkGrid}>
               {conditions.map(([key, label]) => (
                 <label key={key}>
@@ -92,19 +92,19 @@ export default function MedicalHistoryTab({ patient, canEdit, onSaved }) {
           </div>
           {error && <p className={styles.error} role="alert">{error}</p>}
           <div className={styles.actions}>
-            <button type="button" className="btn btn-outline" onClick={() => setEditing(false)}>Renunță</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>Salvează</button>
+            <button type="button" className="btn btn-outline" onClick={() => setEditing(false)}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>Save</button>
           </div>
         </form>
       ) : !history ? (
-        <p className={styles.muted}>Istoricul medical nu a fost completat.</p>
+        <p className={styles.muted}>The medical history has not been filled in yet.</p>
       ) : (
         <div className={styles.toothBody}>
           <div>
-            <div className={styles.label}>Afecțiuni</div>
+            <div className={styles.label}>Conditions</div>
             {active.length ? (
               <ul className={styles.conditionList}>{active.map(([k, l]) => <li key={k}>{l}</li>)}</ul>
-            ) : <p className={styles.muted} style={{ margin: 0 }}>Nicio afecțiune declarată.</p>}
+            ) : <p className={styles.muted} style={{ margin: 0 }}>No conditions reported.</p>}
           </div>
           {TEXT_FIELDS.map(([key, label]) => (
             <div key={key}>
@@ -115,7 +115,7 @@ export default function MedicalHistoryTab({ patient, canEdit, onSaved }) {
             </div>
           ))}
           <p className={styles.muted} style={{ fontSize: '0.85rem', margin: 0 }}>
-            Actualizat la {new Date(history.updatedAt).toLocaleString('ro-RO')}
+            Updated on {new Date(history.updatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
           </p>
         </div>
       )}

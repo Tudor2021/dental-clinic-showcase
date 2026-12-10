@@ -36,7 +36,7 @@ export default function PatientsPage() {
       if (!res.ok) throw new Error();
       setResult(await res.json());
     } catch {
-      setError('Nu am putut încărca lista de pacienți.');
+      setError('Could not load the patient list.');
     } finally {
       setLoading(false);
     }
@@ -50,11 +50,11 @@ export default function PatientsPage() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1>Pacienți</h1>
-          <p className={styles.muted}>{pagination.total} pacienți în evidență</p>
+          <h1>Patients</h1>
+          <p className={styles.muted}>{pagination.total} patients on record</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setShowNew(true)}>
-          <Plus size={18} /> Pacient nou
+          <Plus size={18} /> New patient
         </button>
       </div>
 
@@ -62,10 +62,10 @@ export default function PatientsPage() {
         <Search size={18} />
         <input
           type="search"
-          placeholder="Caută după nume sau telefon…"
+          placeholder="Search by name or phone…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          aria-label="Caută pacient"
+          aria-label="Search for a patient"
           autoFocus
         />
       </div>
@@ -76,27 +76,27 @@ export default function PatientsPage() {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Nume</th>
-              <th>Telefon</th>
-              <th className={styles.hideSm}>Localitate</th>
-              <th className={styles.hideSm}>Cont</th>
+              <th>Last name</th>
+              <th>Phone</th>
+              <th className={styles.hideSm}>City</th>
+              <th className={styles.hideSm}>Account</th>
             </tr>
           </thead>
           <tbody>
             {loading && data.length === 0 ? (
-              <tr><td colSpan={4} className={styles.muted}>Se încarcă…</td></tr>
+              <tr><td colSpan={4} className={styles.muted}>Loading…</td></tr>
             ) : data.length === 0 ? (
-              <tr><td colSpan={4} className={styles.muted}>{query ? 'Niciun pacient găsit.' : 'Nu există pacienți încă.'}</td></tr>
+              <tr><td colSpan={4} className={styles.muted}>{query ? 'No patients found.' : 'No patients yet.'}</td></tr>
             ) : data.map((p) => (
                 <tr key={p.id} onClick={() => navigate(`/patient/${p.id}`)} tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/patient/${p.id}`); }}>
                   <td>
                     <strong>{p.lastName} {p.firstName}</strong>
-                    {!p.verifiedAt && <span className={styles.unverifiedTag} title="Cont creat online, identitate neverificată">neverificat</span>}
+                    {!p.verifiedAt && <span className={styles.unverifiedTag} title="Account created online, identity not verified">unverified</span>}
                   </td>
                   <td>{formatPhone(p.phone)}</td>
                   <td className={styles.hideSm}>{[p.city, p.county].filter(Boolean).join(', ') || '—'}</td>
-                  <td className={styles.hideSm}>{p.hasAccount ? <UserCheck size={18} aria-label="Are cont" /> : '—'}</td>
+                  <td className={styles.hideSm}>{p.hasAccount ? <UserCheck size={18} aria-label="Has an account" /> : '—'}</td>
                 </tr>
             ))}
           </tbody>
@@ -105,9 +105,9 @@ export default function PatientsPage() {
 
       {pagination.totalPages > 1 && (
         <div className={styles.pager}>
-          <button type="button" className="btn btn-outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Înapoi</button>
-          <span>Pagina {page} din {pagination.totalPages}</span>
-          <button type="button" className="btn btn-outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>Înainte</button>
+          <button type="button" className="btn btn-outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
+          <span>Page {page} of {pagination.totalPages}</span>
+          <button type="button" className="btn btn-outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
         </div>
       )}
 
@@ -141,7 +141,7 @@ function NewPatientModal({ onClose, onCreated }) {
         body: JSON.stringify(patientPayload(form, { includePassword: true })),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Eroare la salvare.');
+      if (!res.ok) throw new Error(data.error || 'Could not save.');
       onCreated(data);
     } catch (err) {
       setServerError(err.message);
@@ -151,13 +151,13 @@ function NewPatientModal({ onClose, onCreated }) {
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Pacient nou" wide>
+    <Modal isOpen onClose={onClose} title="New patient" wide>
       <form onSubmit={submit} noValidate className={styles.modalForm}>
         <PatientForm form={form} setForm={setForm} errors={errors} mode="staff-create" />
         {serverError && <p className={styles.error} role="alert">{serverError}</p>}
         <div className={styles.modalActions}>
-          <button type="button" className="btn btn-outline" onClick={onClose}>Renunță</button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Se salvează…' : 'Salvează pacientul'}</button>
+          <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save patient'}</button>
         </div>
       </form>
     </Modal>

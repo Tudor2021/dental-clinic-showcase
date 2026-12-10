@@ -27,7 +27,7 @@ export default function PatientPicker({ value, onChange, autoFocus = false }) {
     return (
       <div className={styles.selected}>
         <span><strong>{value.lastName} {value.firstName}</strong> · {formatPhone(value.phone)}</span>
-        <button type="button" className={styles.clear} onClick={() => onChange(null)} aria-label="Schimbă pacientul"><X size={16} /></button>
+        <button type="button" className={styles.clear} onClick={() => onChange(null)} aria-label="Change patient"><X size={16} /></button>
       </div>
     );
   }
@@ -40,15 +40,15 @@ export default function PatientPicker({ value, onChange, autoFocus = false }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length && setOpen(true)}
-          placeholder="Caută după nume sau telefon…"
+          placeholder="Search by name or phone…"
           autoFocus={autoFocus}
-          aria-label="Caută pacient"
+          aria-label="Search for a patient"
         />
       </div>
       {open && query.trim().length >= 2 && (
         <ul className={styles.results} role="listbox">
           {results.length === 0 ? (
-            <li className={styles.empty}>Niciun pacient găsit.</li>
+            <li className={styles.empty}>No patients found.</li>
           ) : results.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => { onChange(p); setQuery(''); setOpen(false); }}>
