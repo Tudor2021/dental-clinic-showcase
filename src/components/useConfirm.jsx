@@ -5,7 +5,7 @@ import Modal from './Modal';
 // button means "don't do it", which confuses people cancelling appointments).
 //
 //   const [confirm, confirmDialog] = useConfirm();
-//   if (await confirm({ title, message, confirmLabel: 'Da, anulează', cancelLabel: 'Nu, păstrează', danger: true })) …
+//   if (await confirm({ title, message, confirmLabel: 'Yes, cancel it', cancelLabel: 'No, keep it', danger: true })) …
 //   return <>…{confirmDialog}</>;
 export default function useConfirm() {
   const [options, setOptions] = useState(null);
@@ -23,14 +23,14 @@ export default function useConfirm() {
   };
 
   const dialog = options ? (
-    <Modal isOpen onClose={() => finish(false)} title={options.title || 'Confirmare'}>
+    <Modal isOpen onClose={() => finish(false)} title={options.title || 'Please confirm'}>
       <p style={{ margin: '0 0 1.25rem', fontSize: '1.05rem', lineHeight: 1.5 }}>{options.message}</p>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-outline" onClick={() => finish(false)}>
-          {options.cancelLabel || 'Nu, înapoi'}
+          {options.cancelLabel || 'No, go back'}
         </button>
         <button type="button" className={`btn ${options.danger ? 'btn-danger' : 'btn-primary'}`} onClick={() => finish(true)} autoFocus>
-          {options.confirmLabel || 'Da'}
+          {options.confirmLabel || 'Yes'}
         </button>
       </div>
     </Modal>

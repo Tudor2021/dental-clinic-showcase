@@ -5,52 +5,46 @@ import styles from './PrivacyPage.module.css';
 // TEMPLATE — the clinic must review this text (ideally with its DPO / lawyer)
 // and fill in the operator details before going live.
 export default function PrivacyPage() {
-  const contact = [CLINIC.address, CLINIC.phone, CLINIC.email].filter(Boolean).join(' · ') || '[datele de contact ale clinicii]';
+  const contact = [CLINIC.address, CLINIC.phone, CLINIC.email].filter(Boolean).join(' · ') || '[clinic contact details]';
   return (
     <div className={styles.page}>
-      <Link to="/" className={styles.back}>← Înapoi</Link>
-      <h1>Politica de confidențialitate</h1>
+      <Link to="/" className={styles.back}>← Back</Link>
+      <h1>Privacy policy</h1>
       <p className={styles.draft}>
-        Document șablon — trebuie verificat și completat de clinică înainte de utilizare.
+        Template document — the clinic must review and complete it before use.
       </p>
 
-      <h2>Cine prelucrează datele</h2>
-      <p>Operatorul datelor este {CLINIC.name}, {contact}.</p>
+      <h2>Who processes your data</h2>
+      <p>The data controller is {CLINIC.name}, {contact}.</p>
 
-      <h2>Ce date prelucrăm</h2>
+      <h2>What data we process</h2>
       <ul>
-        <li>Date de identificare și contact: nume, telefon, email (opțional), județ și localitate.</li>
-        <li>Date medicale: istoric medical, alergii, medicație, starea dinților, tratamente, fotografii și radiografii.</li>
-        <li>Programări și mesajele SMS de reamintire trimise.</li>
+        <li>Identification and contact details: name, phone, email (optional), county and city.</li>
+        <li>Medical data: medical history, allergies, medication, condition of the teeth, treatments, photos and X-rays.</li>
+        <li>Appointments and the SMS reminders sent.</li>
       </ul>
 
-      <h2>De ce</h2>
+      <h2>Why</h2>
       <p>
-        Pentru acordarea tratamentului stomatologic, ținerea fișei medicale, gestionarea programărilor
-        și — doar dacă vă exprimați acordul — trimiterea de SMS-uri de reamintire.
+        To provide dental treatment, keep your medical file, manage appointments and — only with your consent — send SMS reminders.
       </p>
 
-      <h2>Cine are acces</h2>
+      <h2>Who has access</h2>
       <p>
-        Doar personalul clinicii (medici, asistenți, recepție), în limita atribuțiilor. Fiecare modificare a
-        datelor medicale este înregistrată (cine și când). Pozele și radiografiile sunt stocate privat și nu
-        sunt accesibile public.
+        Only clinic staff (doctors, assistants, reception), as far as their duties require. Every change to medical data is logged (who and when). Photos and X-rays are stored privately and are not publicly accessible.
       </p>
 
-      <h2>Cât timp păstrăm datele</h2>
-      <p>[Perioada de păstrare a documentelor medicale, conform legislației în vigoare.]</p>
+      <h2>How long we keep the data</h2>
+      <p>[Retention period for medical records, as required by law.]</p>
 
-      <h2>Drepturile dumneavoastră</h2>
+      <h2>Your rights</h2>
       <p>
-        Aveți dreptul de acces, rectificare, restricționare, portabilitate și opoziție, precum și dreptul de a
-        retrage acordul pentru SMS-uri oricând. Pentru exercitarea lor ne puteți contacta la datele de mai sus.
-        Aveți dreptul să depuneți plângere la ANSPDCP.
+        You have the right of access, rectification, restriction, portability and objection, and you can withdraw your SMS consent at any time. To exercise these rights, use the contact details above. You can also file a complaint with the Romanian data protection authority (ANSPDCP).
       </p>
 
-      <h2>Cookie-uri</h2>
+      <h2>Cookies</h2>
       <p>
-        Site-ul folosește doar un cookie strict necesar pentru menținerea sesiunii de autentificare. Nu folosim
-        cookie-uri de urmărire sau publicitate.
+        This site only uses one strictly necessary cookie to keep you logged in. We don't use tracking or advertising cookies.
       </p>
     </div>
   );

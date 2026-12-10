@@ -26,21 +26,21 @@ export default function AppointmentsTab({ patient, canBook = false }) {
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
-        <h3>Programări</h3>
+        <h3>Appointments</h3>
         {canBook && (
           <button type="button" className="btn btn-primary noPrint" onClick={() => setShowNew(true)}>
-            <Plus size={16} /> Programează
+            <Plus size={16} /> Book
           </button>
         )}
       </div>
-      {loading ? <p className={styles.muted}>Se încarcă…</p> : appointments.length === 0 ? (
-        <p className={styles.muted}>Nicio programare.</p>
+      {loading ? <p className={styles.muted}>Loading…</p> : appointments.length === 0 ? (
+        <p className={styles.muted}>No appointments.</p>
       ) : (
         <ul className={styles.historyList}>
           {appointments.map((a) => (
             <li key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
               <span>
-                <strong>{formatDateKey(a.date)}, ora {a.time}</strong>
+                <strong>{formatDateKey(a.date)}, at {a.time}</strong>
                 <span className={styles.muted}> · {a.doctor}</span>
                 {a.notes && <div className={styles.historyNotes}>{a.notes}</div>}
               </span>

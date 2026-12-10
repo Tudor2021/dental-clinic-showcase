@@ -26,8 +26,8 @@ const fmt = (d) => {
 const dayLabelsFull = WORKING_DAYS.map((d) => DAY_NAMES[d]);
 const dayLabels = dayLabelsFull.map((l) => l.slice(0, 3));
 const monthNames = [
-  'Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
-  'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie',
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 function getMonday(d) {
@@ -187,9 +187,9 @@ export default function CalendarView() {
       const mon = weekDays[0];
       const fri = weekDays[weekDays.length - 1];
       if (mon.getMonth() === fri.getMonth()) {
-        return `${mon.getDate()} – ${fri.getDate()} ${monthNames[mon.getMonth()].toLowerCase()} ${mon.getFullYear()}`;
+        return `${mon.getDate()} – ${fri.getDate()} ${monthNames[mon.getMonth()]} ${mon.getFullYear()}`;
       }
-      return `${mon.getDate()} ${monthNames[mon.getMonth()].toLowerCase()} – ${fri.getDate()} ${monthNames[fri.getMonth()].toLowerCase()} ${fri.getFullYear()}`;
+      return `${mon.getDate()} ${monthNames[mon.getMonth()]} – ${fri.getDate()} ${monthNames[fri.getMonth()]} ${fri.getFullYear()}`;
     }
     return `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
   }, [currentDate, view, weekDays]);
@@ -220,12 +220,12 @@ export default function CalendarView() {
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <h1 className={styles.title}>
-            {isDoctor ? 'Calendarul meu' : 'Calendar'}
+            {isDoctor ? 'My calendar' : 'Calendar'}
           </h1>
           <p className={styles.subtitle}>
             {isDoctor
-              ? 'Vizualizează programările tale pe calendar'
-              : 'Vizualizează programările pe calendar'}
+              ? 'See your appointments on the calendar'
+              : 'See all appointments on the calendar'}
           </p>
         </div>
 
@@ -248,11 +248,11 @@ export default function CalendarView() {
       {/* Toolbar */}
       <div className={styles.toolbar}>
         <div className={styles.navGroup}>
-          <button className={styles.navBtn} onClick={() => navigate(-1)} title="Înapoi">
+          <button className={styles.navBtn} onClick={() => navigate(-1)} title="Previous">
             <ChevronLeft size={20} />
           </button>
-          <button className={styles.todayBtn} onClick={goToday}>Azi</button>
-          <button className={styles.navBtn} onClick={() => navigate(1)} title="Înainte">
+          <button className={styles.todayBtn} onClick={goToday}>Today</button>
+          <button className={styles.navBtn} onClick={() => navigate(1)} title="Next">
             <ChevronRight size={20} />
           </button>
           <span className={styles.rangeLabel}>{headerText}</span>
@@ -262,13 +262,13 @@ export default function CalendarView() {
             className={`${styles.viewBtn} ${view === 'week' ? styles.viewBtnActive : ''}`}
             onClick={() => { setView('week'); setPopover(null); }}
           >
-            Săptămână
+            Week
           </button>
           <button
             className={`${styles.viewBtn} ${view === 'month' ? styles.viewBtnActive : ''}`}
             onClick={() => { setView('month'); setPopover(null); }}
           >
-            Lună
+            Month
           </button>
         </div>
       </div>
@@ -321,7 +321,7 @@ export default function CalendarView() {
                       key={`${si}-${di}`}
                       className={`${styles.slotCell} ${isPast ? styles.slotPast : ''} ${styles.slotHour} ${closed ? styles.slotClosed : ''} ${bookable ? styles.slotFree : ''}`}
                       onClick={bookable ? (e) => { e.stopPropagation(); onSlotClick({ doctorId: selectedDoctorId, date: dateStr, time: slot }); } : undefined}
-                      title={bookable ? `Programează la ${slot}` : undefined}
+                      title={bookable ? `Book at ${slot}` : undefined}
                     >
                       {isNowCell && (
                         <div className={styles.timeNow} style={{ top: `${nowOffsetPct}%` }} />
@@ -390,7 +390,7 @@ export default function CalendarView() {
                       </div>
                     ))}
                     {dayApts.length > 4 && (
-                      <span className={styles.monthMore}>+{dayApts.length - 4} mai multe</span>
+                      <span className={styles.monthMore}>+{dayApts.length - 4} more</span>
                     )}
                   </div>
                 </div>
@@ -409,14 +409,14 @@ export default function CalendarView() {
         >
           <div className={styles.popoverHeader}>
             <Info size={14} />
-            <strong>Detalii Programare</strong>
+            <strong>Appointment details</strong>
           </div>
           <div className={styles.popoverBody}>
             <div className={styles.popoverRow}>
               <User size={14} /> <span>{popover.apt.patientName}</span>
             </div>
             <div className={styles.popoverRow}>
-              <Clock size={14} /> <span>{popover.apt.date} la {popover.apt.time}</span>
+              <Clock size={14} /> <span>{popover.apt.date} at {popover.apt.time}</span>
             </div>
             <div className={styles.popoverRow}>
               <Stethoscope size={14} /> <span>{popover.apt.doctor}</span>
@@ -426,9 +426,9 @@ export default function CalendarView() {
                 {STATUS_LABELS[popover.apt.status] || popover.apt.status}
               </Badge>
             </div>
-            <Link to={`/patient/${popover.apt.patientId}`} className={styles.popoverLink}>Deschide fișa pacientului →</Link>
+            <Link to={`/patient/${popover.apt.patientId}`} className={styles.popoverLink}>Open patient file →</Link>
             <button type="button" className="btn btn-outline" style={{ marginTop: '0.5rem' }} onClick={() => { setModal({ appointment: popover.apt }); setPopover(null); }}>
-              Modifică
+              Edit
             </button>
           </div>
         </div>

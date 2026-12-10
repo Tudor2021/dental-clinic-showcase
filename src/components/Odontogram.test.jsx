@@ -30,7 +30,7 @@ describe('Odontogram', () => {
   it('paints missing teeth black and reports clicks', () => {
     const onSelect = vi.fn();
     render(<Odontogram mode="adult" statusByTooth={{ 36: 'MISSING' }} onSelect={onSelect} />);
-    const tooth = screen.getByRole('button', { name: /Dinte 36/ });
+    const tooth = screen.getByRole('button', { name: /Tooth 36/ });
     expect(tooth.dataset.status).toBe('MISSING');
     expect(tooth.style.background).toBe('rgb(17, 24, 39)');
     fireEvent.click(tooth);

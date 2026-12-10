@@ -9,15 +9,15 @@ export const emptyPatientForm = {
 // Client-side checks mirroring server/services/patientService.js
 export const validatePatientForm = (form, { requirePassword = false, requireConsent = false, withPassword = false } = {}) => {
   const errors = {};
-  if (!form.firstName.trim()) errors.firstName = 'Prenumele este obligatoriu.';
-  if (!form.lastName.trim()) errors.lastName = 'Numele este obligatoriu.';
-  if (!isValidPhone(form.phone)) errors.phone = 'Telefon invalid (ex. 0721 123 456).';
-  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Email invalid.';
+  if (!form.firstName.trim()) errors.firstName = 'First name is required.';
+  if (!form.lastName.trim()) errors.lastName = 'Last name is required.';
+  if (!isValidPhone(form.phone)) errors.phone = 'Invalid phone number (e.g. 0721 123 456).';
+  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Invalid email address.';
   if (withPassword || requirePassword) {
-    if (requirePassword && !form.password) errors.password = 'Parola este obligatorie.';
-    else if (form.password && form.password.length < 4) errors.password = 'Minim 4 caractere.';
+    if (requirePassword && !form.password) errors.password = 'Password is required.';
+    else if (form.password && form.password.length < 4) errors.password = 'At least 4 characters.';
   }
-  if (requireConsent && !form.gdprConsent) errors.gdprConsent = 'Este necesar acordul.';
+  if (requireConsent && !form.gdprConsent) errors.gdprConsent = 'Your consent is required.';
   return errors;
 };
 

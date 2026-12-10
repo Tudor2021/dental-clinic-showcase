@@ -312,7 +312,7 @@
 }
 
 
-/* The navbar shows "Fișa mea" on wider screens; on phones it sits in the menu */
+/* The navbar shows "My file" on wider screens; on phones it sits in the menu */
 .mobileOnly { display: none; }
 @media (max-width: 768px) {
   .mobileOnly { display: inline-flex; }

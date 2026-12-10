@@ -7,9 +7,9 @@ import styles from './Navbar.module.css';
 
 const ROLE_LABELS = {
   admin:     'Admin',
-  doctor:    'Medic',
-  assistant: 'Asistent',
-  patient:   'Pacient',
+  doctor:    'Doctor',
+  assistant: 'Assistant',
+  patient:   'Patient',
 };
 
 const ROLE_BADGE_CLASS = {
@@ -44,9 +44,9 @@ export default function Navbar() {
     // Only meaningful on the landing page
     centreLinks = isLanding ? (
       <>
-        <a href="#cum-functioneaza" className={styles.navItem}>Cum funcționează</a>
-        <a href="#servicii" className={styles.navItem}>Servicii</a>
-        <a href="#demo" className={styles.navItem}>Încearcă</a>
+        <a href="#how-it-works" className={styles.navItem}>How it works</a>
+        <a href="#services" className={styles.navItem}>Services</a>
+        <a href="#demo" className={styles.navItem}>Try it</a>
         <a href="#contact" className={styles.navItem}>Contact</a>
       </>
     ) : null;
@@ -54,11 +54,11 @@ export default function Navbar() {
     centreLinks = (
       <>
         <NavLink to="/appointments" className={navLinkClass}>
-          <CalendarDays size={15} /> Programările mele
+          <CalendarDays size={15} /> My appointments
         </NavLink>
         {user.patientId && (
           <NavLink to={`/patient/${user.patientId}`} className={navLinkClass}>
-            <Smile size={15} /> Fișa mea
+            <Smile size={15} /> My file
           </NavLink>
         )}
       </>
@@ -68,20 +68,20 @@ export default function Navbar() {
     centreLinks = (
       <>
         <NavLink to="/today" className={navLinkClass}>
-          <LayoutDashboard size={15} /> Azi
+          <LayoutDashboard size={15} /> Today
         </NavLink>
         <NavLink to="/appointments" className={navLinkClass}>
-          <CalendarDays size={15} /> Programări
+          <CalendarDays size={15} /> Appointments
         </NavLink>
         <NavLink to="/calendar" className={navLinkClass}>
           <Calendar size={15} /> Calendar
         </NavLink>
         <NavLink to="/patients" className={navLinkClass}>
-          <Users size={15} /> Pacienți
+          <Users size={15} /> Patients
         </NavLink>
         {user.role === 'admin' && (
           <NavLink to="/admin/users" className={navLinkClass}>
-            <Settings size={15} /> Administrare
+            <Settings size={15} /> Admin
           </NavLink>
         )}
       </>
@@ -104,7 +104,7 @@ export default function Navbar() {
         <button
           className={styles.hamburger}
           onClick={() => setMenuOpen(o => !o)}
-          aria-label="Meniu"
+          aria-label="Menu"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -127,13 +127,13 @@ export default function Navbar() {
                   {centreLinks}
                 </nav>
                 <button className={`btn ${styles.logoutBtn} ${styles.drawerLogout}`} onClick={handleLogout}>
-                  <LogOut size={15} /> Ieșire
+                  <LogOut size={15} /> Log out
                 </button>
               </>
             ) : (
               <nav className={styles.drawerLinks} onClick={closeMenu}>
-                <Link to="/login" className={styles.navItem}>Autentificare</Link>
-                <Link to="/register" className={styles.navItem}>Înregistrare</Link>
+                <Link to="/login" className={styles.navItem}>Log in</Link>
+                <Link to="/register" className={styles.navItem}>Sign up</Link>
               </nav>
             )}
           </div>
@@ -152,16 +152,16 @@ export default function Navbar() {
             </div>
             <button className={`btn ${styles.logoutBtn}`} onClick={handleLogout}>
               <LogOut size={15} />
-              <span>Ieșire</span>
+              <span>Log out</span>
             </button>
           </div>
         ) : location.pathname === '/login' ? (
           <Link to="/register" className="btn btn-outline">
-            Cont nou
+            Sign up
           </Link>
         ) : (
           <Link to="/login" className="btn btn-primary">
-            Intră în cont
+            Log in
           </Link>
         )}
       </div>

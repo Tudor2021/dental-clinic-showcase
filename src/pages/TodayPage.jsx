@@ -79,41 +79,41 @@ export default function TodayPage() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1>{isToday ? 'Azi' : 'Programul zilei'}</h1>
+          <h1>{isToday ? 'Today' : 'Day schedule'}</h1>
           <div className={styles.dateNav}>
-            <button type="button" className={styles.navBtn} onClick={() => setDate((d) => shiftWorkingDay(d, -1))} aria-label="Ziua anterioară"><ChevronLeft size={18} /></button>
+            <button type="button" className={styles.navBtn} onClick={() => setDate((d) => shiftWorkingDay(d, -1))} aria-label="Previous day"><ChevronLeft size={18} /></button>
             <strong>{formatDateKey(date)}</strong>
-            <button type="button" className={styles.navBtn} onClick={() => setDate((d) => shiftWorkingDay(d, 1))} aria-label="Ziua următoare"><ChevronRight size={18} /></button>
+            <button type="button" className={styles.navBtn} onClick={() => setDate((d) => shiftWorkingDay(d, 1))} aria-label="Next day"><ChevronRight size={18} /></button>
             {!isToday && (
-              <button type="button" className="btn btn-outline" onClick={() => setDate(shiftWorkingDay(clinicNow().dateKey, 1, true))}>Azi</button>
+              <button type="button" className="btn btn-outline" onClick={() => setDate(shiftWorkingDay(clinicNow().dateKey, 1, true))}>Today</button>
             )}
           </div>
           {!loading && (
             <p className={styles.summary}>
-              {active === 0 ? 'Nicio programare.' : (
+              {active === 0 ? 'No appointments.' : (
                 <>
-                  <strong>{plural(active, 'programare', 'programări')}</strong>
-                  {' · '}{count('confirmed')} confirmate
-                  {count('completed') > 0 && <> · {count('completed')} finalizate</>}
-                  {count('cancelled') > 0 && <> · {plural(count('cancelled'), 'anulată', 'anulate')}</>}
+                  <strong>{plural(active, 'appointment', 'appointments')}</strong>
+                  {' · '}{count('confirmed')} confirmed
+                  {count('completed') > 0 && <> · {count('completed')} completed</>}
+                  {count('cancelled') > 0 && <> · {plural(count('cancelled'), 'cancelled', 'cancelled')}</>}
                 </>
               )}
             </p>
           )}
           {pendingCount > 0 && (
             <p className={styles.pending}>
-              {plural(pendingCount, 'programare online așteaptă', 'programări online așteaptă')} confirmare — <Link to="/appointments">vezi lista</Link>
+              {plural(pendingCount, 'online booking is waiting for', 'online bookings are waiting for')} confirmation — <Link to="/appointments">view list</Link>
             </p>
           )}
         </div>
         <div className={styles.quick}>
-          <label className={styles.quickLabel}>Caută rapid un pacient</label>
+          <label className={styles.quickLabel}>Quick patient search</label>
           <PatientPicker value={pickedPatient} onChange={setPickedPatient} />
           {pickedPatient && (
             <div className={styles.quickActions}>
-              <Link className="btn btn-outline" to={`/patient/${pickedPatient.id}`}>Deschide fișa</Link>
+              <Link className="btn btn-outline" to={`/patient/${pickedPatient.id}`}>Open file</Link>
               <button type="button" className="btn btn-primary" onClick={() => setModal({ prefill: { patient: pickedPatient } })}>
-                <Plus size={16} /> Programează
+                <Plus size={16} /> Book
               </button>
             </div>
           )}
@@ -121,13 +121,13 @@ export default function TodayPage() {
       </div>
 
       {clinicClosed ? (
-        <div className={styles.closedBanner}>Clinica este închisă: {clinicClosed}</div>
+        <div className={styles.closedBanner}>The clinic is closed: {clinicClosed}</div>
       ) : (
         <div className={styles.gridWrap}>
           <table className={styles.grid}>
             <thead>
               <tr>
-                <th className={styles.timeCol}>Ora</th>
+                <th className={styles.timeCol}>Time</th>
                 {visibleDoctors.map((d) => (
                   <th key={d.id}>
                     Dr. {d.firstName} {d.lastName}
@@ -147,14 +147,14 @@ export default function TodayPage() {
                       return (
                         <td key={d.id}>
                           <div className={`${styles.apt} ${styles[`apt_${apt.status}`]}`}>
-                            <Link to={`/patient/${apt.patientId}`} className={styles.aptName} title="Deschide fișa">
+                            <Link to={`/patient/${apt.patientId}`} className={styles.aptName} title="Open file">
                               <MedicalAlerts alerts={apt.alerts} variant="icon" /> {apt.patientName}
                             </Link>
                             <span className={styles.aptMeta}>
                               {STATUS_LABELS[apt.status]} · {formatPhone(apt.contact)}
                               {apt.notes && <> · {apt.notes}</>}
                             </span>
-                            <button type="button" className={styles.aptEdit} onClick={() => setModal({ appointment: apt })} aria-label="Modifică programarea" title="Modifică programarea">
+                            <button type="button" className={styles.aptEdit} onClick={() => setModal({ appointment: apt })} aria-label="Edit appointment" title="Edit appointment">
                               <Edit2 size={13} />
                             </button>
                           </div>
@@ -168,7 +168,7 @@ export default function TodayPage() {
                           <span className={styles.unavailable} />
                         ) : (
                           <button type="button" className={styles.free} onClick={() => setModal({ prefill: { doctorId: d.id, date, time: t, patient: pickedPatient } })}>
-                            liber
+                            free
                           </button>
                         )}
                       </td>
@@ -178,7 +178,7 @@ export default function TodayPage() {
               ))}
             </tbody>
           </table>
-          {loading && <p className={styles.muted}>Se încarcă…</p>}
+          {loading && <p className={styles.muted}>Loading…</p>}
         </div>
       )}
 

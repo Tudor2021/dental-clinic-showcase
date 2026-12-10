@@ -31,35 +31,35 @@ export const isValidFdi = (n) => {
 };
 
 const PERMANENT_NAMES = {
-  1: 'Incisiv central', 2: 'Incisiv lateral', 3: 'Canin', 4: 'Premolar 1',
-  5: 'Premolar 2', 6: 'Molar 1', 7: 'Molar 2', 8: 'Molar 3 (de minte)',
+  1: 'Central incisor', 2: 'Lateral incisor', 3: 'Canine', 4: 'First premolar',
+  5: 'Second premolar', 6: 'First molar', 7: 'Second molar', 8: 'Third molar (wisdom tooth)',
 };
 const PRIMARY_NAMES = {
-  1: 'Incisiv central temporar', 2: 'Incisiv lateral temporar', 3: 'Canin temporar',
-  4: 'Molar 1 temporar', 5: 'Molar 2 temporar',
+  1: 'Primary central incisor', 2: 'Primary lateral incisor', 3: 'Primary canine',
+  4: 'Primary first molar', 5: 'Primary second molar',
 };
 const QUADRANT_NAMES = {
-  1: 'maxilar dreapta', 2: 'maxilar stânga', 3: 'mandibulă stânga', 4: 'mandibulă dreapta',
-  5: 'maxilar dreapta', 6: 'maxilar stânga', 7: 'mandibulă stânga', 8: 'mandibulă dreapta',
+  1: 'upper right', 2: 'upper left', 3: 'lower left', 4: 'lower right',
+  5: 'upper right', 6: 'upper left', 7: 'lower left', 8: 'lower right',
 };
 
 export const toothName = (n) => {
-  if (!isValidFdi(n)) return `Dinte ${n}`;
+  if (!isValidFdi(n)) return `Tooth ${n}`;
   const names = isPrimaryTooth(n) ? PRIMARY_NAMES : PERMANENT_NAMES;
   return `${names[n % 10]} — ${QUADRANT_NAMES[Math.floor(n / 10)]}`;
 };
 
 // Tooth statuses: label (RO) + colors used by the odontogram.
 export const TOOTH_STATUSES = {
-  HEALTHY:    { label: 'Sănătos',          bg: '#ffffff', fg: '#0f172a', border: '#cbd5e1' },
-  CARIES:     { label: 'Carie',            bg: '#fecaca', fg: '#7f1d1d', border: '#ef4444' },
-  FILLED:     { label: 'Obturație',        bg: '#bfdbfe', fg: '#1e3a8a', border: '#3b82f6' },
-  ROOT_CANAL: { label: 'Tratament canal',  bg: '#e9d5ff', fg: '#581c87', border: '#a855f7' },
-  CROWN:      { label: 'Coroană',          bg: '#fde68a', fg: '#78350f', border: '#f59e0b' },
-  BRIDGE:     { label: 'Punte',            bg: '#fed7aa', fg: '#7c2d12', border: '#f97316' },
+  HEALTHY:    { label: 'Healthy',          bg: '#ffffff', fg: '#0f172a', border: '#cbd5e1' },
+  CARIES:     { label: 'Caries',            bg: '#fecaca', fg: '#7f1d1d', border: '#ef4444' },
+  FILLED:     { label: 'Filling',        bg: '#bfdbfe', fg: '#1e3a8a', border: '#3b82f6' },
+  ROOT_CANAL: { label: 'Root canal',  bg: '#e9d5ff', fg: '#581c87', border: '#a855f7' },
+  CROWN:      { label: 'Crown',          bg: '#fde68a', fg: '#78350f', border: '#f59e0b' },
+  BRIDGE:     { label: 'Bridge',            bg: '#fed7aa', fg: '#7c2d12', border: '#f97316' },
   IMPLANT:    { label: 'Implant',          bg: '#a7f3d0', fg: '#064e3b', border: '#10b981' },
-  TO_EXTRACT: { label: 'De extras',        bg: '#9f1239', fg: '#ffffff', border: '#881337' },
-  MISSING:    { label: 'Lipsă',            bg: '#111827', fg: '#ffffff', border: '#111827' },
+  TO_EXTRACT: { label: 'To extract',        bg: '#9f1239', fg: '#ffffff', border: '#881337' },
+  MISSING:    { label: 'Missing',            bg: '#111827', fg: '#ffffff', border: '#111827' },
 };
 
 export const isValidToothStatus = (s) => Object.prototype.hasOwnProperty.call(TOOTH_STATUSES, s);

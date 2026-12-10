@@ -11,18 +11,18 @@ import { CLINIC, OPENING_HOURS } from '../config/clinic';
 import styles from './LandingPage.module.css';
 
 const SERVICES = [
-  { icon: Smile,    title: 'Control de rutină',      desc: 'Examinare completă, radiografii și plan de tratament personalizat.' },
-  { icon: Sparkles, title: 'Albire profesională',    desc: 'Albire dentară sigură cu rezultate vizibile după prima ședință.' },
-  { icon: Heart,    title: 'Igienizare și detartraj', desc: 'Curățare profesională pentru gingii sănătoase și respirație proaspătă.' },
-  { icon: Shield,   title: 'Obturații și tratamente', desc: 'Restaurări estetice cu materiale de ultimă generație, fără durere.' },
-  { icon: Zap,      title: 'Ortodonție',             desc: 'Aparate dentare fixe sau invizibile pentru un zâmbet perfect aliniat.' },
-  { icon: Users,    title: 'Implantologie',          desc: 'Implanturi dentare de înaltă calitate cu durată de viață îndelungată.' },
+  { icon: Smile,    title: 'Routine check-up',      desc: 'Full examination, X-rays and a personalized treatment plan.' },
+  { icon: Sparkles, title: 'Professional whitening',    desc: 'Safe teeth whitening with visible results after the first session.' },
+  { icon: Heart,    title: 'Cleaning and scaling', desc: 'Professional cleaning for healthy gums and fresh breath.' },
+  { icon: Shield,   title: 'Fillings and treatments', desc: 'Pain-free aesthetic restorations with the latest materials.' },
+  { icon: Zap,      title: 'Orthodontics',             desc: 'Fixed or invisible braces for a perfectly aligned smile.' },
+  { icon: Users,    title: 'Dental implants',          desc: 'High-quality implants that last for years.' },
 ];
 
 const STEPS = [
-  { num: '01', title: 'Îți faci cont',  desc: 'Te înregistrezi cu numărul de telefon sau îți facem contul direct la clinică.' },
-  { num: '02', title: 'Alegi ora',  desc: 'Alegi medicul, ziua și ora liberă care ți se potrivește.' },
-  { num: '03', title: 'Vii la clinică',    desc: 'Clinica îți confirmă programarea și primești SMS de reamintire cu o zi înainte.' },
+  { num: '01', title: 'Create an account',  desc: 'Sign up with your phone number, or we set up your account at the clinic.' },
+  { num: '02', title: 'Pick a time',  desc: 'Choose the doctor, day and free slot that suit you.' },
+  { num: '03', title: 'Visit the clinic',    desc: 'The clinic confirms your appointment and you get an SMS reminder the day before.' },
 ];
 
 // Statuses pre-filled in the landing-page odontogram so it looks like a real chart
@@ -30,9 +30,9 @@ const DEMO_TEETH = { 18: 'MISSING', 16: 'ROOT_CANAL', 26: 'FILLED', 36: 'CROWN',
 const STATUS_CYCLE = ['HEALTHY', 'CARIES', 'FILLED', 'ROOT_CANAL', 'CROWN', 'IMPLANT', 'TO_EXTRACT', 'MISSING'];
 
 const TOUR = [
-  { Icon: Smile, title: 'Odontogramă FDI', text: 'Ca pe foaia de examen: 18–11 | 21–28 / 48–41 | 31–38, dentiție temporară pentru copii, stări colorate, istoric de tratamente pe dinte.' },
-  { Icon: Calendar, title: 'Programări fără suprapuneri', text: 'Sloturi orare, zile libere și sărbători legale calculate (inclusiv Paștele ortodox), protecție la dublă programare chiar și în baza de date.' },
-  { Icon: Shield, title: 'Fișă medicală protejată', text: 'Alerte (anticoagulant, alergii) peste tot, roluri pe server, sesiuni per dispozitiv, verificarea identității pentru conturile create online.' },
+  { Icon: Smile, title: 'FDI dental chart', text: 'Laid out like the exam sheet: 18–11 | 21–28 / 48–41 | 31–38, primary teeth for children, color-coded statuses, treatment history per tooth.' },
+  { Icon: Calendar, title: 'No double bookings', text: 'Hourly slots, days off and computed public holidays (including Orthodox Easter), with double booking blocked even at database level.' },
+  { Icon: Shield, title: 'Protected medical records', text: 'Alerts (anticoagulants, allergies) everywhere, server-side roles, per-device sessions, identity checks for accounts created online.' },
 ];
 
 export default function LandingPage() {
@@ -53,30 +53,29 @@ export default function LandingPage() {
           </div>
 
           <h1 className={styles.heroTitle}>
-            Zâmbetul tău,<br />
-            <span className={styles.heroAccent}>prioritatea noastră</span>
+            Your smile,<br />
+            <span className={styles.heroAccent}>our priority</span>
           </h1>
 
           <p className={styles.heroSub}>
-            Îngrijire dentară modernă, într-un mediu prietenos și relaxant.
-            Programează-te online în câteva secunde.
+            Modern dental care in a friendly, relaxed setting. Book online in seconds.
           </p>
 
           <div className={styles.heroCta}>
             {user ? (
               <Link to={user.role === 'patient' ? '/appointments' : '/today'} className={styles.ctaPrimary}>
                 <Calendar size={18} />
-                {user.role === 'patient' ? 'Programările mele' : 'Programul zilei'}
+                {user.role === 'patient' ? 'My appointments' : "Today's schedule"}
                 <ChevronRight size={16} />
               </Link>
             ) : (
               <>
                 <Link to="/register" className={styles.ctaPrimary}>
                   <Calendar size={18} />
-                  Programează-te acum
+                  Book now
                 </Link>
                 <Link to="/login" className={styles.ctaSecondary}>
-                  Am deja cont
+                  I have an account
                   <ChevronRight size={16} />
                 </Link>
               </>
@@ -91,12 +90,12 @@ export default function LandingPage() {
                 <Smile size={28} color="#2563eb" />
               </div>
               <div>
-                <div className={styles.hcName}>Programare online</div>
-                <div className={styles.hcSpec}>Alegi medicul, ziua și ora</div>
+                <div className={styles.hcName}>Online booking</div>
+                <div className={styles.hcSpec}>Choose the doctor, day and time</div>
               </div>
             </div>
             <div className={styles.hcSlots}>
-              <div className={styles.hcSlotsLabel}>Sloturi disponibile azi</div>
+              <div className={styles.hcSlotsLabel}>Slots available today</div>
               <div className={styles.hcSlotsRow}>
                 {['09:00', '11:00', '14:00', '16:00'].map(t => (
                   <span key={t} className={styles.slot}>{t}</span>
@@ -105,22 +104,22 @@ export default function LandingPage() {
             </div>
             <div className={styles.hcConfirm}>
               <CheckCircle size={14} color="#10b981" />
-              <span>Reamintire prin SMS cu o zi înainte</span>
+              <span>SMS reminder the day before</span>
             </div>
             <div className={`${styles.hcConfirm} ${styles.hcInfo}`}>
               <Shield size={14} color="#2563eb" />
-              <span>Fișa medicală, mereu la îndemână</span>
+              <span>Your medical file, always at hand</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* ── Services ─────────────────────────────────────────── */}
-      <section className={styles.section} id="servicii">
+      <section className={styles.section} id="services">
         <div className={styles.sectionHead}>
-          <span className={styles.pill}>Servicii</span>
-          <h2>Tot ce ai nevoie pentru un zâmbet sănătos</h2>
-          <p>Oferim o gamă completă de servicii stomatologice, folosind echipamente de ultimă generație.</p>
+          <span className={styles.pill}>Services</span>
+          <h2>Everything you need for a healthy smile</h2>
+          <p>We offer a full range of dental services, using the latest equipment.</p>
         </div>
 
         <div className={styles.serviceGrid}>
@@ -132,7 +131,7 @@ export default function LandingPage() {
               <h3>{title}</h3>
               <p>{desc}</p>
               <Link to={user ? '/appointments' : '/register'} className={styles.serviceLink}>
-                Programează <ArrowRight size={14} />
+                Book <ArrowRight size={14} />
               </Link>
             </div>
           ))}
@@ -140,11 +139,11 @@ export default function LandingPage() {
       </section>
 
       {/* ── How it works ─────────────────────────────────────── */}
-      <section className={styles.sectionAlt} id="cum-functioneaza">
+      <section className={styles.sectionAlt} id="how-it-works">
         <div className={styles.sectionHead}>
-          <span className={styles.pill}>Simplu & Rapid</span>
-          <h2>Programare în 3 pași simpli</h2>
-          <p>Fără telefoane, fără așteptare. Gestionează totul online, oricând.</p>
+          <span className={styles.pill}>Quick & easy</span>
+          <h2>Book in 3 simple steps</h2>
+          <p>No phone calls, no waiting. Manage everything online, at any time.</p>
         </div>
 
         <div className={styles.steps}>
@@ -159,7 +158,7 @@ export default function LandingPage() {
 
         <div className={styles.stepsCta}>
           <Link to={user ? '/appointments' : '/register'} className={styles.ctaPrimary}>
-            Începe acum <ArrowRight size={16} />
+            Get started <ArrowRight size={16} />
           </Link>
         </div>
       </section>
@@ -167,15 +166,15 @@ export default function LandingPage() {
       {/* ── Interactive tour ─────────────────────────────────── */}
       <section className={styles.sectionAlt} id="demo">
         <div className={styles.sectionHead}>
-          <span className={styles.pill}>Încearcă</span>
-          <h2>Fișa dentară, direct în browser</h2>
-          <p>Apasă pe un dinte ca să-i schimbi starea — exact componenta folosită de medici în aplicație.</p>
+          <span className={styles.pill}>Try it</span>
+          <h2>The dental chart, right in your browser</h2>
+          <p>Tap a tooth to change its status — the same component doctors use in the app.</p>
         </div>
         <div className={styles.tour}>
           <div className={styles.tourChart}>
-            <p className={styles.tourHint}>Mod: <strong>{tourMode === 'adult' ? 'adult' : 'adult + temporari'}</strong> ·{' '}
+            <p className={styles.tourHint}>View: <strong>{tourMode === 'adult' ? 'adult' : 'adult + primary'}</strong> ·{' '}
               <button type="button" className={styles.link} onClick={() => setTourMode((m) => (m === 'adult' ? 'both' : 'adult'))}>
-                {tourMode === 'adult' ? 'arată și dinții temporari' : 'doar adult'}
+                {tourMode === 'adult' ? 'show primary teeth too' : 'adult only'}
               </button>
             </p>
             <Odontogram
@@ -200,7 +199,7 @@ export default function LandingPage() {
         <div className={styles.contactGrid}>
           <div className={styles.contactInfo}>
             <span className={styles.pill}>Contact</span>
-            <h2>Suntem aici pentru tine</h2>
+            <h2>We're here for you</h2>
             <div className={styles.contactItems}>
               {CLINIC.address && (
                 <div className={styles.contactItem}>
@@ -222,11 +221,11 @@ export default function LandingPage() {
           </div>
 
           <div className={styles.contactCta}>
-            <h3>Gata să zâmbești?</h3>
-            <p>Alege ziua și ora care ți se potrivesc, direct de pe telefon.</p>
+            <h3>Ready to smile?</h3>
+            <p>Pick the day and time that suit you, right from your phone.</p>
             <Link to={user ? '/appointments' : '/register'} className={styles.ctaPrimary}>
               <Calendar size={18} />
-              Programează-te
+              Book an appointment
             </Link>
           </div>
         </div>
@@ -236,7 +235,7 @@ export default function LandingPage() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <span>© {new Date().getFullYear()} {CLINIC.name}</span>
-          <Link to="/confidentialitate">Politica de confidențialitate</Link>
+          <Link to="/privacy">Privacy policy</Link>
         </div>
       </footer>
     </div>

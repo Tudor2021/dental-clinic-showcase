@@ -12,7 +12,7 @@ function Tooth({ n, status, isSelected, onSelect }) {
       style={{ background: s.bg, color: s.fg, borderColor: s.border }}
       onClick={() => onSelect?.(n)}
       title={`${n} · ${toothName(n)} · ${s.label}`}
-      aria-label={`Dinte ${n}, ${toothName(n)}, ${s.label}`}
+      aria-label={`Tooth ${n}, ${toothName(n)}, ${s.label}`}
       aria-pressed={isSelected}
       data-tooth={n}
       data-status={status}
@@ -43,11 +43,11 @@ export default function Odontogram({ mode = 'adult', statusByTooth = {}, selecte
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.chart} role="group" aria-label="Odontogramă">
+      <div className={styles.chart} role="group" aria-label="Dental chart">
         <div className={styles.inner}>
         <div className={styles.sideLabels}>
-          <span>Dreapta pacientului</span>
-          <span>Stânga pacientului</span>
+          <span>Patient's right</span>
+          <span>Patient's left</span>
         </div>
         <div className={styles.arch}>
           {showAdult && <Row row={ADULT_UPPER} {...rowProps} />}

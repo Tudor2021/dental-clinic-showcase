@@ -12,12 +12,12 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 // Procedure text → the tooth status it usually leads to (pre-selected, editable).
 const STATUS_HINTS = [
-  [/extrac/i, 'MISSING'],
+  [/extract/i, 'MISSING'],
   [/implant/i, 'IMPLANT'],
-  [/coroan/i, 'CROWN'],
-  [/punte/i, 'BRIDGE'],
+  [/crown/i, 'CROWN'],
+  [/bridge/i, 'BRIDGE'],
   [/canal|endodon|devital/i, 'ROOT_CANAL'],
-  [/obtura|plomb|compozit|ionomer|amalgam/i, 'FILLED'],
+  [/filling|composite|ionomer|amalgam/i, 'FILLED'],
 ];
 const suggestStatus = (procedure) => STATUS_HINTS.find(([re]) => re.test(procedure))?.[1] ?? '';
 
@@ -28,7 +28,7 @@ const putTooth = async (patientId, toothNumber, body) => {
     body: JSON.stringify(body),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Eroare la salvare.');
+  if (!res.ok) throw new Error(data.error || 'Could not save.');
   return data;
 };
 
@@ -51,7 +51,7 @@ export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorI
         const data = await res.json();
         if (!cancelled) setRecords(data);
       } catch {
-        if (!cancelled) setError('Nu am putut încărca odontograma.');
+        if (!cancelled) setError('Could not load the dental chart.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -82,16 +82,16 @@ export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorI
       upsertLocal(await putTooth(patient.id, n, { status: brush }));
     } catch (e) {
       upsertLocal({ ...(old || { toothNumber: n, history: [] }), status: previous });
-      setError(`Dintele ${n}: ${e.message}`);
+      setError(`Tooth ${n}: ${e.message}`);
     }
   };
 
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeader}>
-        <h3>Odontogramă</h3>
-        <div className={styles.segmented} role="tablist" aria-label="Tip dentiție">
-          {[['adult', 'Adult'], ['child', 'Copil'], ['both', 'Ambele']].map(([key, label]) => (
+        <h3>Dental chart</h3>
+        <div className={styles.segmented} role="tablist" aria-label="Dentition type">
+          {[['adult', 'Adult'], ['child', 'Child'], ['both', 'Both']].map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={mode === key}
               className={mode === key ? styles.segActive : ''} onClick={() => setMode(key)}>
               {label}
@@ -102,7 +102,7 @@ export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorI
 
       {canEdit && (
         <div className={`${styles.brushBar} noPrint`}>
-          <span className={styles.label} style={{ margin: 0 }}><Paintbrush size={16} /> Marcare rapidă:</span>
+          <span className={styles.label} style={{ margin: 0 }}><Paintbrush size={16} /> Quick marking:</span>
           <div className={styles.brushOptions}>
             {Object.entries(TOOTH_STATUSES).map(([key, st]) => (
               <button key={key} type="button"
@@ -115,8 +115,8 @@ export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorI
           </div>
           {brush && (
             <span className={styles.brushHint}>
-              Apasă pe dinți ca să-i marchezi „{TOOTH_STATUSES[brush].label}”. Se salvează imediat.
-              <button type="button" className="btn btn-outline" onClick={() => setBrush('')}><X size={14} /> Gata</button>
+              Tap teeth to mark them as “{TOOTH_STATUSES[brush].label}”. Saved immediately.
+              <button type="button" className="btn btn-outline" onClick={() => setBrush('')}><X size={14} /> Done</button>
             </span>
           )}
         </div>
@@ -124,14 +124,14 @@ export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorI
 
       {error && <p className={styles.error}>{error}</p>}
       {loading ? (
-        <p className={styles.muted}>Se încarcă…</p>
+        <p className={styles.muted}>Loading…</p>
       ) : (
         <Odontogram mode={mode} statusByTooth={statusByTooth} selected={brush ? null : selected} onSelect={onToothClick} />
       )}
 
       {printMode && records.some((r) => r.history?.length || r.notes) && (
         <div className={styles.printTreatments}>
-          <h4 className={styles.subheading}>Tratamente și observații pe dinți</h4>
+          <h4 className={styles.subheading}>Treatments and notes per tooth</h4>
           <ul className={styles.historyList}>
             {records.filter((r) => r.history?.length || r.notes).map((r) => (
               <li key={r.toothNumber}>
@@ -139,7 +139,7 @@ export default function TeethTab({ patient, alerts = [], canEdit, currentDoctorI
                 {r.notes && <> — {r.notes}</>}
                 {r.history?.map((h) => (
                   <div key={h.id} className={styles.historyNotes}>
-                    {new Date(h.date).toLocaleDateString('ro-RO', { timeZone: 'UTC' })}: {h.procedure}{h.doctor && ` (Dr. ${h.doctor.lastName})`}
+                    {new Date(h.date).toLocaleDateString('en-GB', { timeZone: 'UTC', dateStyle: 'medium' })}: {h.procedure}{h.doctor && ` (Dr. ${h.doctor.lastName})`}
                   </div>
                 ))}
               </li>
@@ -188,7 +188,7 @@ function ToothModal({ patientId, toothNumber, record, alerts, canEdit, doctors, 
     setStatus(key); setError(''); setMessage('');
     try {
       onSaved(await putTooth(patientId, toothNumber, { status: key }));
-      setMessage(`Salvat: ${TOOTH_STATUSES[key].label}`);
+      setMessage(`Saved: ${TOOTH_STATUSES[key].label}`);
     } catch (e) {
       setStatus(previous);
       setError(e.message);
@@ -223,14 +223,14 @@ function ToothModal({ patientId, toothNumber, record, alerts, canEdit, doctors, 
         body: JSON.stringify({ ...treatment, status: treatment.status || undefined }),
       });
       const entry = await res.json();
-      if (!res.ok) throw new Error(entry.error || 'Eroare la salvare.');
+      if (!res.ok) throw new Error(entry.error || 'Could not save.');
       const newStatus = treatment.status || status;
       const base = record || { toothNumber, notes: notes || null, history: [] };
       onSaved({ ...base, id: entry.toothRecordId, status: newStatus, history: [entry, ...(base.history || [])] });
       setStatus(newStatus);
       setTreatment((t) => ({ ...t, procedure: '', notes: '', status: '' }));
       setShowAdd(false);
-      setMessage(treatment.status ? `Tratament adăugat, dinte marcat „${TOOTH_STATUSES[newStatus].label}”.` : 'Tratament adăugat.');
+      setMessage(treatment.status ? `Treatment added, tooth marked as “${TOOTH_STATUSES[newStatus].label}”.` : 'Treatment added.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -255,7 +255,7 @@ function ToothModal({ patientId, toothNumber, record, alerts, canEdit, doctors, 
       <div className={styles.toothBody}>
         <MedicalAlerts alerts={alerts} variant="banner" />
         <div>
-          <div className={styles.label}>Stare {canEdit && <span className={styles.muted} style={{ fontWeight: 400 }}>(se salvează la click)</span>}</div>
+          <div className={styles.label}>Status {canEdit && <span className={styles.muted} style={{ fontWeight: 400 }}>(saved on click)</span>}</div>
           {canEdit ? (
             <div className={styles.statusGrid}>
               {Object.entries(TOOTH_STATUSES).map(([key, st]) => (
@@ -274,30 +274,30 @@ function ToothModal({ patientId, toothNumber, record, alerts, canEdit, doctors, 
         </div>
 
         <div>
-          <label className={styles.label} htmlFor="tooth-notes">Notițe medic</label>
+          <label className={styles.label} htmlFor="tooth-notes">Doctor's notes</label>
           {canEdit ? (
             <>
               <textarea id="tooth-notes" className={styles.textarea} maxLength={500} value={notes}
                 onChange={(e) => setNotes(e.target.value)} onBlur={saveNotes}
-                placeholder="Observații despre acest dinte… (se salvează automat)" />
+                placeholder="Notes about this tooth… (saved automatically)" />
               <span className={styles.counter}>{notes.length} / 500</span>
             </>
           ) : (
-            <p className={styles.readOnly}>{notes || <em className={styles.muted}>Nu există notițe.</em>}</p>
+            <p className={styles.readOnly}>{notes || <em className={styles.muted}>No notes.</em>}</p>
           )}
         </div>
 
         <div>
-          <div className={styles.label}><FileText size={16} /> Istoric tratamente</div>
+          <div className={styles.label}><FileText size={16} /> Treatment history</div>
           {history.length === 0 ? (
-            <p className={styles.muted}>Niciun tratament înregistrat.</p>
+            <p className={styles.muted}>No treatments recorded.</p>
           ) : (
             <ul className={styles.historyList}>
               {history.map((h) => (
                 <li key={h.id}>
                   <strong>{h.procedure}</strong>
                   <span className={styles.muted}>
-                    {' '}· {new Date(h.date).toLocaleDateString('ro-RO', { timeZone: 'UTC' })}
+                    {' '}· {new Date(h.date).toLocaleDateString('en-GB', { timeZone: 'UTC', dateStyle: 'medium' })}
                     {h.doctor && ` · Dr. ${h.doctor.lastName}`}
                   </span>
                   {h.notes && <div className={styles.historyNotes}>{h.notes}</div>}
@@ -309,50 +309,50 @@ function ToothModal({ patientId, toothNumber, record, alerts, canEdit, doctors, 
 
         {canEdit && !showAdd && (
           <button type="button" className="btn btn-outline" onClick={() => setShowAdd(true)}>
-            <Plus size={16} /> Adaugă tratament
+            <Plus size={16} /> Add treatment
           </button>
         )}
 
         {canEdit && showAdd && (
           <form className={styles.formGrid} onSubmit={addTreatment}>
             <label>
-              Procedură
+              Procedure
               <input className="form-control" required maxLength={200} value={treatment.procedure}
                 onChange={(e) => {
                   const procedure = e.target.value;
                   setTreatment((t) => ({ ...t, procedure, status: suggestStatus(procedure) || t.status }));
                 }}
-                placeholder="ex. Obturație compozit" />
+                placeholder="e.g. Composite filling" />
             </label>
             <label>
-              Data
+              Date
               <input type="date" className="form-control" required value={treatment.date}
                 onChange={(e) => setTreatment({ ...treatment, date: e.target.value })} />
             </label>
             <label>
-              Medic
+              Doctor
               <select className="form-control" required value={treatment.doctorId}
                 onChange={(e) => setTreatment({ ...treatment, doctorId: e.target.value })}>
-                <option value="">Alege medicul…</option>
+                <option value="">Choose a doctor…</option>
                 {doctors.map((d) => <option key={d.id} value={d.id}>Dr. {d.firstName} {d.lastName}</option>)}
               </select>
             </label>
             <label>
-              Starea dintelui după tratament
+              Tooth status after treatment
               <select className="form-control" value={treatment.status}
                 onChange={(e) => setTreatment({ ...treatment, status: e.target.value })}>
-                <option value="">Neschimbată ({s.label})</option>
+                <option value="">Unchanged ({s.label})</option>
                 {Object.entries(TOOTH_STATUSES).map(([k, st]) => <option key={k} value={k}>{st.label}</option>)}
               </select>
             </label>
             <label className={styles.full}>
-              Observații
+              Notes
               <textarea className={styles.textarea} value={treatment.notes}
                 onChange={(e) => setTreatment({ ...treatment, notes: e.target.value })} />
             </label>
             <div className={`${styles.actions} ${styles.full}`}>
-              <button type="button" className="btn btn-outline" onClick={() => setShowAdd(false)}>Renunță</button>
-              <button type="submit" className="btn btn-primary" disabled={saving}>Salvează tratamentul</button>
+              <button type="button" className="btn btn-outline" onClick={() => setShowAdd(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>Save treatment</button>
             </div>
           </form>
         )}

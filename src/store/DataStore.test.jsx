@@ -6,7 +6,7 @@ vi.mock('./AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, role: 'admin', token: 't' } }),
 }));
 
-const doctors = [{ id: 1, firstName: 'Andrei', lastName: 'Popa', specialization: 'Generală' }];
+const doctors = [{ id: 1, firstName: 'Andrei', lastName: 'Popa', specialization: 'General' }];
 
 describe('DataStore', () => {
   beforeEach(() => {

@@ -11,8 +11,8 @@ export default function DemoBanner() {
         padding: '0.45rem 1rem', fontSize: '0.85rem', textAlign: 'center', lineHeight: 1.4,
       }}
     >
-      <strong>Demo</strong> — toate datele sunt fictive și se resetează în fiecare noapte.{' '}
-      <Link to="/login" style={{ color: '#78350f', fontWeight: 700 }}>Intră cu un cont de test →</Link>
+      <strong>Demo</strong> — all data is fictional and resets every night.{' '}
+      <Link to="/login" style={{ color: '#78350f', fontWeight: 700 }}>Log in with a test account →</Link>
     </div>
   );
 }
