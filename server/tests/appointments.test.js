@@ -91,6 +91,16 @@ describe('Appointments: fixed hourly slots', () => {
       expect(res.body.status).toBe('pending');
     });
 
+    it('hold at most 3 upcoming appointments (staff can still add more)', async () => {
+      const client = as(patientToken(patient));
+      const date = futureWorkingDay();
+      for (const time of ['09:00', '10:00', '11:00']) expect((await book({ date, time }, client)).status).toBe(201);
+      const fourth = await book({ date, time: '12:00' }, client);
+      expect(fourth.status).toBe(400);
+      expect(fourth.body.error).toMatch(/cel mult 3/);
+      expect((await book({ date, time: '12:00' })).status).toBe(201);
+    });
+
     it('only see their own appointments', async () => {
       const someoneElse = await createPatient({ firstName: 'Ana' });
       const date = futureWorkingDay();

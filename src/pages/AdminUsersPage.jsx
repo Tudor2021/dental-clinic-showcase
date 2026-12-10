@@ -53,7 +53,7 @@ function StaffAccounts() {
   const submit = async (e) => {
     e.preventDefault();
     if (!isValidPhone(form.phone)) return setError('Număr de telefon invalid.');
-    if (form.password.length < 4) return setError('Parola trebuie să aibă minim 4 caractere.');
+    if (form.password.length < 8) return setError('Parola personalului trebuie să aibă minim 8 caractere.');
     setSaving(true); setError(''); setSuccess('');
     try {
       const res = await fetchWithAuth('/api/admin/users', {

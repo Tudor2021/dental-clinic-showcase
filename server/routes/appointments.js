@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../store/db.js';
 import { isStaff, parseId } from '../utils/access.js';
 import {
-  isValidDateKey, isWorkingDayKey, isValidSlot, isPastSlot, dbDateKey, DAY_NAMES, weekdayOfKey,
+  isValidDateKey, isWorkingDayKey, isValidSlot, isPastSlot, dbDateKey, DAY_NAMES, weekdayOfKey, clinicNow,
 } from '../../src/shared/schedule.js';
 import { holidayName, holidaysInRange } from '../../src/shared/holidays.js';
 import { medicalAlerts, ALERT_FIELDS } from '../../src/shared/medicalAlerts.js';
@@ -12,6 +12,9 @@ const router = Router();
 
 const STATUSES = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'];
 const ACTIVE = { isDeleted: false, status: { not: 'CANCELLED' } };
+// Online booking is open to anyone who registers: cap how many upcoming
+// appointments a patient can hold so one account can't fill the calendar.
+export const PATIENT_MAX_UPCOMING = 3;
 
 const include = {
   patient: { select: { id: true, firstName: true, lastName: true, phone: true, medicalHistory: { select: ALERT_FIELDS } } },
@@ -194,6 +197,15 @@ router.post('/', async (req, res) => {
 
     const patient = await prisma.patient.findFirst({ where: { id: patientId, isDeleted: false } });
     if (!patient) return res.status(400).json({ error: 'Pacientul nu există.' });
+
+    if (!staff) {
+      const upcoming = await prisma.appointment.count({
+        where: { ...ACTIVE, patientId, status: { in: ['PENDING', 'CONFIRMED'] }, date: { gte: dateOf(clinicNow().dateKey) } },
+      });
+      if (upcoming >= PATIENT_MAX_UPCOMING) {
+        return res.status(400).json({ error: `Poți avea cel mult ${PATIENT_MAX_UPCOMING} programări viitoare. Pentru mai multe, sună la clinică.` });
+      }
+    }
 
     if (anyDoctor) {
       // "Oricare medic": the first doctor free at that hour.

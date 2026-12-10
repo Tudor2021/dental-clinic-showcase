@@ -9,6 +9,7 @@ import { revokeAllSessions } from '../services/sessionService.js';
 import { logAudit } from '../utils/audit.js';
 
 const router = Router();
+const STAFF_PASSWORD_MIN_LENGTH = 8;
 
 // All admin routes require the admin role
 router.use(requireRole(['admin']));
@@ -50,6 +51,10 @@ router.post('/users', async (req, res) => {
   if (!STAFF_ACCOUNT_ROLES.includes(role)) return res.status(400).json({ error: 'Rol invalid. Pacienții se adaugă din pagina Pacienți.' });
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Adresă de email invalidă.' });
 
+  // Staff accounts open every patient file: no short PIN-style passwords here.
+  if (String(password ?? '').length < STAFF_PASSWORD_MIN_LENGTH) {
+    return res.status(400).json({ error: `Parola personalului trebuie să aibă minim ${STAFF_PASSWORD_MIN_LENGTH} caractere.` });
+  }
   let validPassword;
   try {
     validPassword = validatePassword(password);

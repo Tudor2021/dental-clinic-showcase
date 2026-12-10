@@ -98,6 +98,7 @@ router.post(
       const doctorId = parseId(req.body?.doctorId) ?? req.user.doctorId ?? null;
       if (!procedure || !String(procedure).trim()) return res.status(400).json({ error: 'Procedura este obligatorie.' });
       if (String(procedure).length > 200) return res.status(400).json({ error: 'Procedura poate avea maxim 200 de caractere.' });
+      if (notes && String(notes).length > 2000) return res.status(400).json({ error: 'Notițele pot avea maxim 2000 de caractere.' });
       if (!doctorId) return res.status(400).json({ error: 'Selectează medicul.' });
       const when = date ? new Date(date) : new Date();
       if (Number.isNaN(when.getTime())) return res.status(400).json({ error: 'Dată invalidă.' });

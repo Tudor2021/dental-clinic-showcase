@@ -23,12 +23,13 @@ describe('Role checks on other routes', () => {
   });
 
   it('admin creates a doctor account that can log in by phone', async () => {
-    const res = await as(await adminToken()).post('/api/admin/users').send({
-      firstName: 'Ioana', lastName: 'Dumitrescu', phone: '0721 201 002', password: 'doctor1', role: 'doctor', specialization: 'Endodonție',
-    });
+    const doctor = { firstName: 'Ioana', lastName: 'Dumitrescu', phone: '0721 201 002', role: 'doctor', specialization: 'Endodonție' };
+    // Staff open every patient file: a short PIN is not accepted for them
+    expect((await as(await adminToken()).post('/api/admin/users').send({ ...doctor, password: '1234567' })).status).toBe(400);
+    const res = await as(await adminToken()).post('/api/admin/users').send({ ...doctor, password: 'doctor123' });
     expect(res.status).toBe(201);
     expect(await prisma.doctor.count({ where: { lastName: 'Dumitrescu' } })).toBe(1);
-    expect((await as(await adminToken()).post('/api/admin/users').send({ firstName: 'P', lastName: 'Q', phone: '0721000111', password: '1234', role: 'patient' })).status).toBe(400);
+    expect((await as(await adminToken()).post('/api/admin/users').send({ firstName: 'P', lastName: 'Q', phone: '0721000111', password: '12345678', role: 'patient' })).status).toBe(400);
   });
 
   it('statistics are staff-only', async () => {

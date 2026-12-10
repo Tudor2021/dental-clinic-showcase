@@ -179,6 +179,10 @@ router.post('/refresh', async (req, res) => {
     return res.status(401).json({ error: 'Sesiune expirată.' });
   }
   const user = await prisma.user.findUnique({ where: { id: rotated.userId }, include: withRoles });
+  if (!user || user.isDeleted) {
+    res.clearCookie(REFRESH_COOKIE, COOKIE_OPTS);
+    return res.status(401).json({ error: 'Sesiune expirată.' });
+  }
   const payload = await buildUserPayload(user);
   res.cookie(REFRESH_COOKIE, rotated.token, COOKIE_OPTS);
   return res.json({ ...payload, token: accessToken(payload) });

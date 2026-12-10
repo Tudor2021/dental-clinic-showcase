@@ -92,7 +92,7 @@ function PatientAppointments() {
         </div>
         <div className={styles.headerActions}>
           {user.patientId && (
-            <Link to={`/patient/${user.patientId}`} className="btn btn-outline"><Smile size={18} /> Fișa mea</Link>
+            <Link to={`/patient/${user.patientId}`} className={`btn btn-outline ${styles.mobileOnly}`}><Smile size={18} /> Fișa mea</Link>
           )}
           <button type="button" className={`btn btn-primary ${styles.bigBtn}`} onClick={() => setModal({})}>
             <Plus size={20} /> Programare nouă

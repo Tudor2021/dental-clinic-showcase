@@ -311,3 +311,9 @@
   font-weight: 600;
 }
 
+
+/* The navbar shows "Fișa mea" on wider screens; on phones it sits in the menu */
+.mobileOnly { display: none; }
+@media (max-width: 768px) {
+  .mobileOnly { display: inline-flex; }
+}
