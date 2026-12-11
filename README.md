@@ -4,7 +4,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61dafb)
 ![Express 5](https://img.shields.io/badge/Express-5-black)
 ![PostgreSQL + Prisma](https://img.shields.io/badge/PostgreSQL-Prisma-336791)
-![Tests](https://img.shields.io/badge/tests-87%20(unit%20%C2%B7%20API%20%C2%B7%20E2E)-brightgreen)
+![Tests](https://img.shields.io/badge/tests-88%20(unit%20%C2%B7%20API%20%C2%B7%20E2E)-brightgreen)
 
 Full-stack web app for a small dental practice: **online booking, patient files with an FDI dental chart, medical-risk alerts and SMS reminders**, used by three kinds of people — doctors, reception and patients (many of them elderly, on phones).
 
@@ -53,10 +53,10 @@ Staff can also create a patient's account at the desk and set a simple password,
 
 ## Tests & CI
 
-87 automated tests run on every push ([CI workflow](.github/workflows/ci.yml)):
+88 automated tests run on every push ([CI workflow](.github/workflows/ci.yml)):
 
 - **19 unit tests** (Vitest + Testing Library): phone normalization, FDI numbering, schedule/timezone, holidays, odontogram layout, data store.
-- **62 API tests** (Vitest + Supertest against a real PostgreSQL service): authorization for every role, booking rules, double booking at the DB level, sessions and lockout, identity verification, file links, SMS idempotency.
+- **63 API tests** (Vitest + Supertest against a real PostgreSQL service): authorization for every role, booking rules, double booking at the DB level (including simultaneous requests), sessions and lockout, identity verification, file links, SMS idempotency.
 - **6 end-to-end tests** (Playwright): patient login → book → move → cancel, doctor quick-marking with alerts, reception search, session refresh after token expiry.
 
 ## Tech stack

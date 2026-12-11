@@ -73,6 +73,21 @@ describe('Appointments: fixed hourly slots', () => {
     expect((await book({ date, time: '11:00', patientId: other.id })).status).toBe(201);
   });
 
+  it('lets only one of several simultaneous requests book the same slot', async () => {
+    const date = futureWorkingDay();
+    const patients = [];
+    for (let i = 0; i < 8; i += 1) patients.push(await createPatient({ firstName: `Parallel${i}` }));
+    // All requests are in flight at once, so each can pass the API's "is it free?" check
+    // before any of them is saved; only the partial unique index can stop the rest.
+    const results = await Promise.all(patients.map(p => book({ date, time: '13:00', patientId: p.id })));
+    const statuses = results.map(r => r.status).sort();
+    expect(statuses).toEqual([201, ...Array(patients.length - 1).fill(409)]);
+    const saved = await prisma.appointment.count({
+      where: { doctorId: doctor.id, date: new Date(`${date}T00:00:00Z`), time: '13:00', isDeleted: false },
+    });
+    expect(saved).toBe(1);
+  });
+
   it('the database index blocks double booking even without the API checks', async () => {
     const date = new Date(`${futureWorkingDay()}T00:00:00Z`);
     await prisma.appointment.create({ data: { date, time: '12:00', doctorId: doctor.id, patientId: patient.id } });
