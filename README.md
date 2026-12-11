@@ -23,7 +23,7 @@ Built for a real family-run dental practice in Romania; this repository is the p
 | Patient | `0741 101 001` | `pacient123` | Book, move or cancel an appointment on a phone |
 | Admin | `0700 000 001` | `admin123` | Staff accounts, holidays / leave days |
 
-The patient password is the patient's (fictional) national ID number — that's how the practice onboards elderly patients at the desk.
+Staff can also create a patient's account at the desk and set a simple password, which helps elderly patients.
 
 ## What it does
 
