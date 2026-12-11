@@ -95,7 +95,7 @@ export default function LandingPage() {
               </div>
             </div>
             <div className={styles.hcSlots}>
-              <div className={styles.hcSlotsLabel}>Slots available today</div>
+              <div className={styles.hcSlotsLabel}>Hourly appointments, for example</div>
               <div className={styles.hcSlotsRow}>
                 {['09:00', '11:00', '14:00', '16:00'].map(t => (
                   <span key={t} className={styles.slot}>{t}</span>
